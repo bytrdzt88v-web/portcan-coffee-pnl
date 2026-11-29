@@ -70,9 +70,18 @@
   }
   html[data-theme="dark"] input[type="month"]{color-scheme:dark}
   input[type="month"]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.8;cursor:pointer}
-  .saved{font-size:11.5px;opacity:.78;display:inline-flex;align-items:center;gap:5px}
-  .dot{width:6px;height:6px;border-radius:50%;background:#8fe3b4;display:inline-block}
+  .saved{
+    font-family:inherit;font-size:11.5px;color:#fff;opacity:.9;display:inline-flex;align-items:center;gap:5px;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);border-radius:999px;
+    padding:5px 10px;cursor:pointer;transition:background .15s,transform .08s;white-space:nowrap;
+  }
+  .saved:hover{background:rgba(255,255,255,.2)}
+  .saved:active{transform:scale(.97)}
+  .saved.flash{background:rgba(143,227,180,.38);border-color:rgba(143,227,180,.7)}
+  .dot{width:6px;height:6px;border-radius:50%;background:#8fe3b4;display:inline-block;flex:0 0 auto}
   .dot.off{background:#f0b46a}
+  .legacy{font-size:11.5px;color:var(--muted);line-height:1.55;margin-top:9px;padding:8px 10px;
+    background:var(--card2);border:1px dashed var(--line);border-radius:10px}
   /* ---------- toolbar ---------- */
   .toolbar{
     display:flex;gap:7px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none;
@@ -238,7 +247,7 @@
     header.top{background:#fff !important;color:#000 !important;box-shadow:none;border-bottom:1.5pt solid #6f4e37;border-radius:0;padding:0 0 6pt}
     .logo{display:none}
     h1{font-size:15pt} h1 small{opacity:1;font-size:9pt}
-    .iconbtn,.toolbar,.no-print,.toast,.share,.seg,.vat,.bepopts,.legendnote{display:none !important}
+    .iconbtn,.toolbar,.no-print,.toast,.share,.seg,.vat,.bepopts,.legendnote,.saved,.legacy{display:none !important}
     input[type="month"]{border:0;color:#000;background:#fff;font-size:12pt;padding:0}
     .kpi,.card,.bepbox{box-shadow:none !important;border:1px solid #ccc !important;background:#fff !important;break-inside:avoid}
     .card{overflow:visible !important}
@@ -268,7 +277,7 @@
     <div class="monthbar">
       <label for="monthInput">기준 월</label>
       <input id="monthInput" type="month" value="2026-11">
-      <span class="saved" id="savedState"><span class="dot"></span><span id="savedText">자동 저장 켜짐</span></span>
+      <button class="saved" id="savedState" type="button" title="눌러서 지금 바로 저장하기"><span class="dot"></span><span id="savedText">자동 저장 켜짐</span></button>
     </div>
   </div>
 </header>
@@ -362,6 +371,11 @@
       <div class="sub"><span class="share" data-share="card">0%</span><span class="pv" data-net="rev.card"></span></div>
     </div>
     <div class="row">
+      <div class="lbl"><span class="name">지역화폐</span><span class="hint">경기지역화폐·와이페이 등 (카드결제분)</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="rev.localCurrency" id="f-rev-local" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub"><span class="share" data-share="localCurrency">0%</span><span class="pv" data-net="rev.localCurrency"></span></div>
+    </div>
+    <div class="row">
       <div class="lbl"><span class="name">매장 현금</span><span class="hint">현금·현금영수증 포함</span></div>
       <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="rev.cash" id="f-rev-cash" placeholder="0"><span class="unit">원</span></div>
       <div class="sub"><span class="share" data-share="cash">0%</span><span class="pv" data-net="rev.cash"></span></div>
@@ -371,13 +385,9 @@
       <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="rev.delivery" id="f-rev-delivery" placeholder="0"><span class="unit">원</span></div>
       <div class="sub"><span class="share" data-share="delivery">0%</span><span class="pv" data-net="rev.delivery"></span></div>
     </div>
-    <div class="row">
-      <div class="lbl"><span class="name">단체주문·기타</span><span class="hint">세금계산서 발행분·케이터링 등</span></div>
-      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="rev.group" id="f-rev-group" placeholder="0"><span class="unit">원</span></div>
-      <div class="sub"><span class="share" data-share="group">0%</span><span class="pv" data-net="rev.group"></span></div>
-    </div>
     <div class="total"><span class="t">매출 합계</span><span class="n" id="revTotal">0원</span></div>
     <div class="sub" style="margin-top:6px" id="revNetNote"></div>
+    <div class="legacy" id="legacyGroup" style="display:none"></div>
   </section>
 
   <!-- 2) 변동비 -->
@@ -403,7 +413,7 @@
     </div>
 
     <div class="row">
-      <div class="lbl"><span class="name">카드 · 간편결제 수수료</span><span class="hint">매장 카드매출 × 요율, 또는 직접 입력</span></div>
+      <div class="lbl"><span class="name">카드 · 간편결제 수수료</span><span class="hint">(카드·페이 + 지역화폐) × 요율, 또는 직접 입력</span></div>
       <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="cogs.cardAmount" id="f-cogs-cardfee" placeholder="0"><span class="unit">원</span></div>
       <div class="sub">
         <span class="seg" data-seg="cogs.cardMode">
@@ -623,29 +633,30 @@ function computePnl(s) {
   /* ---------- 1) 매출 (입력 기준은 전역 설정) ---------- */
   var revIn = {
     card: Math.max(0, pnlNum(R.card)),
+    localCurrency: Math.max(0, pnlNum(R.localCurrency)),
     cash: Math.max(0, pnlNum(R.cash)),
-    delivery: Math.max(0, pnlNum(R.delivery)),
-    group: Math.max(0, pnlNum(R.group))
+    delivery: Math.max(0, pnlNum(R.delivery))
   };
-  var revSum = revIn.card + revIn.cash + revIn.delivery + revIn.group;
+  var revSum = revIn.card + revIn.localCurrency + revIn.cash + revIn.delivery;
   var revGross = inc ? revSum : revSum * (1 + VAT_RATE);
   var revNet = revGross / (1 + VAT_RATE);
   var revVat = revGross - revNet;
   var revNetBy = {
     card: inc ? revIn.card / (1 + VAT_RATE) : revIn.card,
+    localCurrency: inc ? revIn.localCurrency / (1 + VAT_RATE) : revIn.localCurrency,
     cash: inc ? revIn.cash / (1 + VAT_RATE) : revIn.cash,
-    delivery: inc ? revIn.delivery / (1 + VAT_RATE) : revIn.delivery,
-    group: inc ? revIn.group / (1 + VAT_RATE) : revIn.group
+    delivery: inc ? revIn.delivery / (1 + VAT_RATE) : revIn.delivery
   };
   var shareBy = {
     card: revSum > 0 ? revIn.card / revSum * 100 : 0,
+    localCurrency: revSum > 0 ? revIn.localCurrency / revSum * 100 : 0,
     cash: revSum > 0 ? revIn.cash / revSum * 100 : 0,
-    delivery: revSum > 0 ? revIn.delivery / revSum * 100 : 0,
-    group: revSum > 0 ? revIn.group / revSum * 100 : 0
+    delivery: revSum > 0 ? revIn.delivery / revSum * 100 : 0
   };
 
   /* ---------- 2) 변동비 ---------- */
-  var cardBase = inc ? revIn.card : revIn.card * (1 + VAT_RATE);       /* 수수료는 결제 총액 기준 */
+  var cardRevBase = revIn.card + revIn.localCurrency;                   /* 지역화폐도 카드결제분 → 수수료 대상 */
+  var cardBase = inc ? cardRevBase : cardRevBase * (1 + VAT_RATE);      /* 수수료는 결제 총액 기준 */
   var delBase = inc ? revIn.delivery : revIn.delivery * (1 + VAT_RATE);
   var royBase = revGross;                                               /* % 로열티는 총매출 기준 */
   var cardRate = Math.max(0, pnlNum(C.cardRate));
@@ -751,12 +762,13 @@ function computePnl(s) {
 var LS_BOOKS = 'portcan-pnl:v2:books';
 var LS_THEME = 'portcan-pnl:v2:theme';
 var LS_MONTH = 'portcan-pnl:v2:month';
+var LS_SAVED = 'portcan-pnl:v2:saved';
 
 /* 매장 실제 고정비 (2026-11 기준, 모두 부가세 별도) */
 function defaultState() {
   return {
     vatMode: 'included',
-    rev: { card: 0, cash: 0, delivery: 0, group: 0 },
+    rev: { card: 0, localCurrency: 0, cash: 0, delivery: 0 },
     cogs: {
       beans: 0, beansVat: 'excl',
       packaging: 0, packVat: 'excl',
@@ -782,7 +794,7 @@ function defaultState() {
 /* 예시 데이터 — 매출·변동비·인건비만 채운 가상 값 */
 function sampleState() {
   var s = defaultState();
-  s.rev = { card: 15500000, cash: 1300000, delivery: 3800000, group: 900000 };
+  s.rev = { card: 15500000, localCurrency: 900000, cash: 1300000, delivery: 3800000 };
   s.cogs.beans = 3900000;
   s.cogs.packaging = 3100000;
   s.cogs.cardMode = 'auto'; s.cogs.cardRate = 1.5;
@@ -868,6 +880,7 @@ function monthLabel(ym) {
 /* ---------- storage ---------- */
 var storageOK = true;
 var books = {};
+var savedAt = {};            /* { '2026-10': ISO시각 } — 월별 마지막 저장 시각 */
 var month = currentMonth();
 var state = defaultState();
 
@@ -877,6 +890,11 @@ function loadAll() {
     if (raw) {
       var obj = JSON.parse(raw);
       if (obj && typeof obj === 'object') books = obj;
+    }
+    var sv = localStorage.getItem(LS_SAVED);
+    if (sv) {
+      var obj2 = JSON.parse(sv);
+      if (obj2 && typeof obj2 === 'object') savedAt = obj2;
     }
     var m = localStorage.getItem(LS_MONTH);
     if (m && /^\d{4}-\d{2}$/.test(m)) month = m;
@@ -894,25 +912,58 @@ function persist(immediate) {
   if (saveTimer) clearTimeout(saveTimer);
   var run = function () {
     try {
+      var stamp = new Date().toISOString();
       books[month] = state;
+      savedAt[month] = stamp;
       localStorage.setItem(LS_BOOKS, JSON.stringify(books));
       localStorage.setItem(LS_MONTH, month);
-      updateSaved(true);
+      localStorage.setItem(LS_SAVED, JSON.stringify(savedAt));
+      updateSaved(true, '자동 저장됨 · ' + hhmm(stamp), true);
     } catch (e) { storageOK = false; updateSaved(false); }
   };
   if (immediate) run(); else saveTimer = setTimeout(run, 320);
 }
 
+function hhmm(iso) {
+  if (!iso) return '';
+  var d = new Date(iso);
+  if (!isFinite(d.getTime())) return '';
+  var now = new Date();
+  var sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  var hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  return sameDay ? hm : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm;
+}
+
+/* 월을 바꾸거나 새로 열었을 때 저장 상태 뱃지 갱신 */
+function refreshSaved() {
+  if (!storageOK) { updateSaved(false); return; }
+  var st = hhmm(savedAt[month]);
+  updateSaved(true, st ? '자동 저장됨 · ' + st : (books[month] ? '이 달 저장된 자료 있음' : '입력하면 자동 저장'), false);
+}
+
 var savedResetTimer = null;
-function updateSaved(ok) {
+function updateSaved(ok, text, flash) {
+  var box = document.getElementById('savedState');
   var dot = document.querySelector('#savedState .dot');
   var txt = document.getElementById('savedText');
   if (!dot || !txt) return;
-  if (!ok) { dot.classList.add('off'); txt.textContent = '저장 안 됨 (비공개 모드)'; return; }
+  if (!ok) {
+    dot.classList.add('off');
+    txt.textContent = '저장 안 됨 (비공개 모드)';
+    if (box) box.classList.remove('flash');
+    return;
+  }
   dot.classList.remove('off');
-  txt.textContent = '저장됨';
-  if (savedResetTimer) clearTimeout(savedResetTimer);
-  savedResetTimer = setTimeout(function () { txt.textContent = '자동 저장 켜짐'; }, 1600);
+  txt.textContent = text || '입력하면 자동 저장';
+  if (box) {
+    if (savedResetTimer) clearTimeout(savedResetTimer);
+    if (flash) {
+      box.classList.add('flash');
+      savedResetTimer = setTimeout(function () { box.classList.remove('flash'); }, 900);
+    } else {
+      box.classList.remove('flash');
+    }
+  }
 }
 
 /* ---------- toast ---------- */
@@ -988,9 +1039,9 @@ function syncLabels(c) {
   var inc = c.mode === 'included';
   var map = {
     'rev.card': inc ? '공급가액 ' + won(c.rev.netBy.card) : '부가세 포함 ' + won(c.rev.netBy.card * 1.1),
+    'rev.localCurrency': inc ? '공급가액 ' + won(c.rev.netBy.localCurrency) : '부가세 포함 ' + won(c.rev.netBy.localCurrency * 1.1),
     'rev.cash': inc ? '공급가액 ' + won(c.rev.netBy.cash) : '부가세 포함 ' + won(c.rev.netBy.cash * 1.1),
     'rev.delivery': inc ? '공급가액 ' + won(c.rev.netBy.delivery) : '부가세 포함 ' + won(c.rev.netBy.delivery * 1.1),
-    'rev.group': inc ? '공급가액 ' + won(c.rev.netBy.group) : '부가세 포함 ' + won(c.rev.netBy.group * 1.1),
     'cogs.beans': netLabel(c.lines.beans, state.cogs.beansVat),
     'cogs.packaging': netLabel(c.lines.packaging, state.cogs.packVat),
     'cogs.cardFee': netLabel(c.lines.cardFee, state.cogs.cardVat),
@@ -1231,9 +1282,9 @@ function renderTable(c) {
 
   grp('1) 매출');
   line('매장 카드·페이', numText(c.rev.in.card));
+  line('지역화폐', numText(c.rev.in.localCurrency));
   line('매장 현금', numText(c.rev.in.cash));
   line('배달앱', numText(c.rev.in.delivery));
-  line('단체주문·기타', numText(c.rev.in.group));
   line('<b>매출 합계 (' + (inc ? '부가세 포함' : '공급가액') + ')</b>', '<b>' + numText(c.rev.sum) + '</b>');
   line('공급가액 / 매출세액', numText(c.rev.net) + ' / ' + numText(c.rev.vat));
 
@@ -1273,6 +1324,19 @@ function renderTable(c) {
 }
 
 /* ---------- master ---------- */
+function renderLegacyNote() {
+  var el = document.getElementById('legacyGroup');
+  if (!el) return;
+  var g = pnlNum(state.rev && state.rev.group);
+  if (g > 0) {
+    el.style.display = '';
+    el.textContent = '이전 버전에서 입력한 「단체주문·기타」 ' + won(g) + '은(는) 이제 매출 합계에 들어가지 않아요. 저장된 값은 지우지 않았으니, 필요하면 위 매출 항목에 나눠서 다시 넣어 주세요.';
+  } else {
+    el.style.display = 'none';
+    el.textContent = '';
+  }
+}
+
 function render() {
   var c = computePnl(state);
   syncInputs(c);
@@ -1283,6 +1347,7 @@ function render() {
   renderBep(c);
   renderInsights(c);
   renderTable(c);
+  renderLegacyNote();
   window.__pnlLast = c;
 }
 
@@ -1359,12 +1424,22 @@ function bind() {
   mi.addEventListener('change', function () {
     var v = mi.value;
     if (!/^\d{4}-\d{2}$/.test(v)) return;
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
     books[month] = state;
+    persist(true);                       /* 지금 달 입력분을 먼저 확정 저장 */
     month = v;
     state = normalizeState(books[month]);
-    persist(true);
+    try { localStorage.setItem(LS_MONTH, month); } catch (e) { }
+    refreshSaved();
     render();
-    toast(monthLabel(month) + ' 자료를 열었어요');
+    toast(monthLabel(month) + (books[month] ? ' 자료를 열었어요' : ' 새 달이에요 · 입력하면 자동 저장'));
+  });
+
+  var sb = document.getElementById('savedState');
+  if (sb) sb.addEventListener('click', function () {
+    if (!storageOK) { toast('브라우저 저장이 막혀 있어요 (비공개 모드)'); return; }
+    persist(true);
+    toast(monthLabel(month) + ' 값 저장 완료' + (savedAt[month] ? ' · ' + hhmm(savedAt[month]) : ''));
   });
 
   document.getElementById('btnPrev').addEventListener('click', function () {
@@ -1435,9 +1510,9 @@ function exportCsv() {
 
   function add(g, n, vat, inp, net, v) { rows.push([g, n, vat, inp, net, v]); }
   add('매출', '매장 카드·페이', '', Math.round(c.rev.in.card), Math.round(c.rev.netBy.card), '');
+  add('매출', '지역화폐', '', Math.round(c.rev.in.localCurrency), Math.round(c.rev.netBy.localCurrency), '');
   add('매출', '매장 현금', '', Math.round(c.rev.in.cash), Math.round(c.rev.netBy.cash), '');
   add('매출', '배달앱', '', Math.round(c.rev.in.delivery), Math.round(c.rev.netBy.delivery), '');
-  add('매출', '단체주문·기타', '', Math.round(c.rev.in.group), Math.round(c.rev.netBy.group), '');
   add('매출', '매출 합계', inc ? '포함' : '별도', Math.round(c.rev.sum), Math.round(c.rev.net), Math.round(c.rev.vat));
 
   function costLine(g, n, L, vat) { add(g, n, VAT_LABEL[vat], Math.round(L.amount), Math.round(L.net), Math.round(L.vat)); }
@@ -1495,7 +1570,7 @@ function exportCsv() {
   document.getElementById('themeBtn').textContent = th === 'auto' ? '🌓 자동' : (th === 'light' ? '☀️ 라이트' : '🌙 다크');
   bind();
   render();
-  if (!storageOK) updateSaved(false);
+  if (!storageOK) updateSaved(false); else refreshSaved();
 })();
 </script>
 </body>

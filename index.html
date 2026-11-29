@@ -166,9 +166,10 @@
   }
   .seg button[aria-pressed="true"]{background:var(--card);color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.12)}
   html[data-theme="dark"] .seg button[aria-pressed="true"]{color:var(--brand);background:#3a2e25}
-  .mini{width:64px;text-align:right;font-family:inherit;font-size:12.5px;font-weight:700;background:var(--card2);
+  .mini{width:64px;flex:0 0 auto;text-align:right;font-family:inherit;font-size:12.5px;font-weight:700;background:var(--card2);
     border:1.5px solid var(--line);border-radius:8px;padding:5px 7px;color:var(--ink);-webkit-appearance:none}
   .mini:focus{outline:none;border-color:var(--brand2)}
+  .vat input.mini{width:46px;height:auto;flex:0 0 auto}
   .vatsel{
     font-family:inherit;font-size:11px;font-weight:700;color:var(--ink2);background:var(--card2);
     border:1px solid var(--line);border-radius:8px;padding:3px 3px 3px 5px;cursor:pointer;letter-spacing:-.3px;
@@ -395,20 +396,47 @@
     <h2><span class="num">2</span>매출원가 · 변동비 <span class="tail">매출 따라 늘고 주는 비용</span></h2>
 
     <div class="row">
-      <div class="lbl"><span class="name">원두 · 음료 부재료</span><span class="hint">마켓봄 · 엠즈푸드 등 식자재</span></div>
-      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="cogs.beans" id="f-cogs-beans" placeholder="0"><span class="unit">원</span></div>
-      <div class="sub"><span class="pv" data-net="cogs.beans"></span>
-        <select class="vatsel excl" data-vat="cogs.beansVat" aria-label="원두·부재료 부가세 처리">
-          <option value="excl">부가세 별도</option><option value="incl">부가세 포함</option><option value="none">매입세액 없음</option>
+      <div class="lbl"><span class="name">마켓봄</span><span class="hint">원두 · 소모품 발주 (마켓봄 결제분)</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="cogs.marketbom" id="f-cogs-marketbom" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub"><span class="pv" data-net="cogs.marketbom"></span>
+        <select class="vatsel incl" data-vat="cogs.marketbomVat" aria-label="마켓봄 부가세 처리">
+          <option value="incl">부가세 포함</option><option value="excl">부가세 별도</option><option value="none">매입세액 없음</option>
         </select></div>
     </div>
 
     <div class="row">
-      <div class="lbl"><span class="name">포장재 · 소모품</span><span class="hint">컵·캔·홀더·스트로우·시럽 등</span></div>
-      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="cogs.packaging" id="f-cogs-pkg" placeholder="0"><span class="unit">원</span></div>
-      <div class="sub"><span class="pv" data-net="cogs.packaging"></span>
-        <select class="vatsel excl" data-vat="cogs.packVat" aria-label="포장재 부가세 처리">
-          <option value="excl">부가세 별도</option><option value="incl">부가세 포함</option><option value="none">매입세액 없음</option>
+      <div class="lbl"><span class="name">엠즈푸드</span><span class="hint">음료 부재료 · 소모품 (엠즈푸드 웹오더)</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="cogs.msfood" id="f-cogs-msfood" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub"><span class="pv" data-net="cogs.msfood"></span>
+        <select class="vatsel incl" data-vat="cogs.msfoodVat" aria-label="엠즈푸드 부가세 처리">
+          <option value="incl">부가세 포함</option><option value="excl">부가세 별도</option><option value="none">매입세액 없음</option>
+        </select></div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><span class="name">배민상회</span><span class="hint">포장재 · 소모품 (배민상회 구매분)</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="cogs.baeminMart" id="f-cogs-baemin" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub"><span class="pv" data-net="cogs.baeminMart"></span>
+        <select class="vatsel incl" data-vat="cogs.baeminMartVat" aria-label="배민상회 부가세 처리">
+          <option value="incl">부가세 포함</option><option value="excl">부가세 별도</option><option value="none">매입세액 없음</option>
+        </select></div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><span class="name">네이버쇼핑</span><span class="hint">네이버페이 · 스마트스토어 사입 등</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="cogs.naverShop" id="f-cogs-naver" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub"><span class="pv" data-net="cogs.naverShop"></span>
+        <select class="vatsel incl" data-vat="cogs.naverShopVat" aria-label="네이버쇼핑 부가세 처리">
+          <option value="incl">부가세 포함</option><option value="excl">부가세 별도</option><option value="none">매입세액 없음</option>
+        </select></div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><span class="name">기타 재료·사입</span><span class="hint">쿠팡 · 마트 · 기타 사입</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="cogs.otherMaterials" id="f-cogs-other" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub"><span class="pv" data-net="cogs.otherMaterials"></span>
+        <select class="vatsel incl" data-vat="cogs.otherMaterialsVat" aria-label="기타 재료·사입 부가세 처리">
+          <option value="incl">부가세 포함</option><option value="excl">부가세 별도</option><option value="none">매입세액 없음</option>
         </select></div>
     </div>
 
@@ -446,6 +474,7 @@
 
     <div class="total"><span class="t">변동비 합계</span><span class="n" id="cogsTotal">0원</span></div>
     <div class="sub" style="margin-top:6px" id="cogsNote"></div>
+    <div class="legacy" id="cogsMigrated" style="display:none"></div>
   </section>
 
   <!-- 3) 고정비 -->
@@ -624,6 +653,31 @@ function pnlSplit(amount, vatMode) {
   return { amount: a, net: a, vat: a * VAT_RATE };
 }
 
+/* 재료비 5개 항목: 새 구조(마켓봄 · 엠즈푸드 · 배민상회 · 네이버쇼핑 · 기타 재료·사입)를 우선 쓰고,
+   구버전 자료(beans·packaging)만 있으면 입력 합계를 '기타 재료·사입'으로 옮겨 계산한다.
+   → 예전에 넣은 금액이 한 푼도 사라지지 않는다. */
+var MATERIAL_KEYS = ['marketbom', 'msfood', 'baeminMart', 'naverShop', 'otherMaterials'];
+function pnlMaterialLines(C) {
+  var hasNew = false;
+  for (var i = 0; i < MATERIAL_KEYS.length; i++) if (C[MATERIAL_KEYS[i]] !== undefined) hasNew = true;
+  var out = {};
+  if (hasNew) {
+    out.marketbom = pnlSplit(C.marketbom, C.marketbomVat);
+    out.msfood = pnlSplit(C.msfood, C.msfoodVat);
+    out.baeminMart = pnlSplit(C.baeminMart, C.baeminMartVat);
+    out.naverShop = pnlSplit(C.naverShop, C.naverShopVat);
+    out.otherMaterials = pnlSplit(C.otherMaterials, C.otherMaterialsVat);
+    return out;
+  }
+  var lb = pnlSplit(C.beans, C.beansVat);
+  var lp = pnlSplit(C.packaging, C.packVat);
+  var zero = { amount: 0, net: 0, vat: 0 };
+  return {
+    marketbom: zero, msfood: zero, baeminMart: zero, naverShop: zero,
+    otherMaterials: { amount: lb.amount + lp.amount, net: lb.net + lp.net, vat: lb.vat + lp.vat }
+  };
+}
+
 function computePnl(s) {
   s = s || {};
   var R = s.rev || {}, C = s.cogs || {}, F = s.fixed || {}, O = s.opts || {};
@@ -667,9 +721,13 @@ function computePnl(s) {
   var delFeeAmt = (C.delMode === 'manual') ? Math.max(0, pnlNum(C.delAmount)) : delBase * delRate / 100;
   var royAmt = (F.royMode === 'percent') ? royBase * royRate / 100 : Math.max(0, pnlNum(F.royAmount));
 
+  var M = pnlMaterialLines(C);
   var L = {
-    beans: pnlSplit(C.beans, C.beansVat),
-    packaging: pnlSplit(C.packaging, C.packVat),
+    marketbom: M.marketbom,
+    msfood: M.msfood,
+    baeminMart: M.baeminMart,
+    naverShop: M.naverShop,
+    otherMaterials: M.otherMaterials,
     cardFee: pnlSplit(cardFeeAmt, C.cardVat),
     delFee: pnlSplit(delFeeAmt, C.delVat),
     rent: pnlSplit(F.rent, F.rentVat),
@@ -684,7 +742,8 @@ function computePnl(s) {
     etc: pnlSplit(F.etc, F.etcVat)
   };
 
-  var cogsNet = L.beans.net + L.packaging.net;                 /* 매출원가 */
+  var materialsNet = L.marketbom.net + L.msfood.net + L.baeminMart.net + L.naverShop.net + L.otherMaterials.net;
+  var cogsNet = materialsNet;                                  /* 매출원가 (재료비 합계) */
   var feeNet = L.cardFee.net + L.delFee.net;                   /* 카드·배달 수수료 */
   var varNet = cogsNet + feeNet;
   var rentRoyNet = L.rent.net + L.mgmt.net + L.royalty.net;    /* 임차·관리·로열티 */
@@ -695,7 +754,8 @@ function computePnl(s) {
   var opProfit = revNet - costNet;
   var grossProfit = revNet - cogsNet;
 
-  var inputVat = L.beans.vat + L.packaging.vat + L.cardFee.vat + L.delFee.vat
+  var inputVat = L.marketbom.vat + L.msfood.vat + L.baeminMart.vat + L.naverShop.vat + L.otherMaterials.vat
+    + L.cardFee.vat + L.delFee.vat
     + L.rent.vat + L.mgmt.vat + L.internet.vat + L.pos.vat + L.posInst.vat + L.rider.vat + L.tax.vat + L.royalty.vat + L.etc.vat;
   var vatDue = revVat - inputVat;
 
@@ -735,11 +795,14 @@ function computePnl(s) {
     },
     lines: L,
     totals: {
-      cogsNet: cogsNet, feeNet: feeNet, varNet: varNet,
+      cogsNet: cogsNet, materialsNet: materialsNet,
+      materialGross: L.marketbom.amount + L.msfood.amount + L.baeminMart.amount + L.naverShop.amount + L.otherMaterials.amount,
+      feeNet: feeNet, varNet: varNet,
       rentRoyNet: rentRoyNet, otherFixedNet: otherFixedNet, fixedNet: fixedNet,
       costNet: costNet, grossProfit: grossProfit, opProfit: opProfit,
       inputVat: inputVat, vatDue: vatDue, revVat: revVat,
-      varGross: L.beans.amount + L.packaging.amount + L.cardFee.amount + L.delFee.amount,
+      varGross: L.marketbom.amount + L.msfood.amount + L.baeminMart.amount + L.naverShop.amount + L.otherMaterials.amount
+        + L.cardFee.amount + L.delFee.amount,
       fixedGross: L.rent.amount + L.mgmt.amount + L.labor.amount + L.internet.amount
         + L.pos.amount + L.posInst.amount + L.rider.amount + L.tax.amount + L.royalty.amount + L.etc.amount
     },
@@ -770,8 +833,11 @@ function defaultState() {
     vatMode: 'included',
     rev: { card: 0, localCurrency: 0, cash: 0, delivery: 0 },
     cogs: {
-      beans: 0, beansVat: 'excl',
-      packaging: 0, packVat: 'excl',
+      marketbom: 0, marketbomVat: 'incl',   /* 마켓봄 — 원두·소모품 */
+      msfood: 0, msfoodVat: 'incl',         /* 엠즈푸드 — 음료 부재료·소모품 */
+      baeminMart: 0, baeminMartVat: 'incl', /* 배민상회 — 포장재·소모품 */
+      naverShop: 0, naverShopVat: 'incl',   /* 네이버쇼핑 — 네이버페이·스마트스토어 */
+      otherMaterials: 0, otherMaterialsVat: 'incl', /* 기타 재료·사입 — 쿠팡·마트 등 */
       cardMode: 'auto', cardRate: 1.5, cardAmount: 0, cardVat: 'incl',
       delMode: 'auto', delRate: 12, delAmount: 0, delVat: 'incl'
     },
@@ -795,8 +861,11 @@ function defaultState() {
 function sampleState() {
   var s = defaultState();
   s.rev = { card: 15500000, localCurrency: 900000, cash: 1300000, delivery: 3800000 };
-  s.cogs.beans = 3900000;
-  s.cogs.packaging = 3100000;
+  s.cogs.marketbom = 2400000;
+  s.cogs.msfood = 1100000;
+  s.cogs.baeminMart = 1500000;
+  s.cogs.naverShop = 800000;
+  s.cogs.otherMaterials = 1200000;
   s.cogs.cardMode = 'auto'; s.cogs.cardRate = 1.5;
   s.cogs.delMode = 'auto'; s.cogs.delRate = 12;
   s.fixed.mgmt = 704346;
@@ -826,16 +895,60 @@ function mergeDef(base, src) {
   });
   return out;
 }
-var VAT_PATHS = ['cogs.beansVat', 'cogs.packVat', 'cogs.cardVat', 'cogs.delVat',
+var VAT_PATHS = ['cogs.marketbomVat', 'cogs.msfoodVat', 'cogs.baeminMartVat', 'cogs.naverShopVat', 'cogs.otherMaterialsVat',
+  'cogs.cardVat', 'cogs.delVat',
   'fixed.rentVat', 'fixed.mgmtVat', 'fixed.internetVat', 'fixed.posVat',
   'fixed.riderVat', 'fixed.taxVat', 'fixed.posInstVat', 'fixed.royVat', 'fixed.etcVat'];
+
+/* ---------- 구버전 자료 이전 (원두·음료 부재료 + 포장재·소모품 → 기타 재료·사입) ----------
+   사용자가 입력 중인 달(2026-10)을 포함해 저장된 값은 한 푼도 버리지 않고 합계를 그대로 옮긴다. */
+var LS_MIGRATED = 'portcan-pnl:v2:migrated';
+var migratedInfo = {};        /* { '2026-10': { from: 6200000 } } — 옮긴 합계 안내용 */
+var lastMigration = null;     /* normalizeState가 방금 옮긴 합계 (없으면 null) */
+
+function migrateLegacyCogs(src) {
+  if (!src || typeof src !== 'object') return null;
+  var C = src.cogs;
+  if (!C || typeof C !== 'object') return null;
+  for (var i = 0; i < MATERIAL_KEYS.length; i++) if (C[MATERIAL_KEYS[i]] !== undefined) return null;
+  if (C.beans === undefined && C.packaging === undefined) return null;
+  var total = pnlNum(C.beans) + pnlNum(C.packaging);
+  C.otherMaterials = total;
+  C.otherMaterialsVat = (C.beansVat && C.packVat && pnlVatMode(C.beansVat) === pnlVatMode(C.packVat))
+    ? pnlVatMode(C.beansVat) : 'incl';
+  delete C.beans; delete C.beansVat; delete C.packaging; delete C.packVat;
+  return total;
+}
+
+function saveMigratedInfo() {
+  if (!storageOK) return;
+  try { localStorage.setItem(LS_MIGRATED, JSON.stringify(migratedInfo)); } catch (e) { }
+}
+function noteMigration(m) {
+  if (lastMigration !== null && lastMigration > 0) {
+    migratedInfo[m] = { from: Math.round(lastMigration) };
+    saveMigratedInfo();
+  }
+  lastMigration = null;
+}
+function materialPath(p) {
+  if (!p || p.indexOf('cogs.') !== 0) return false;
+  var k = p.slice(5).replace(/Vat$/, '');
+  return MATERIAL_KEYS.indexOf(k) > -1;
+}
 function normalizeState(src) {
-  var s = mergeDef(defaultState(), src);
+  var copy = null, migratedFrom = null;
+  if (src && typeof src === 'object') {
+    try { copy = JSON.parse(JSON.stringify(src)); } catch (e) { copy = null; }
+    migratedFrom = migrateLegacyCogs(copy);
+  }
+  var s = mergeDef(defaultState(), copy);
   VAT_PATHS.forEach(function (p) { setP(s, p, pnlVatMode(getP(s, p))); });
   if (s.vatMode !== 'excluded') s.vatMode = 'included';
   if (s.cogs.cardMode !== 'manual') s.cogs.cardMode = 'auto';
   if (s.cogs.delMode !== 'manual') s.cogs.delMode = 'auto';
   if (s.fixed.royMode !== 'percent') s.fixed.royMode = 'fixed';
+  lastMigration = migratedFrom;
   return s;
 }
 
@@ -898,12 +1011,18 @@ function loadAll() {
     }
     var m = localStorage.getItem(LS_MONTH);
     if (m && /^\d{4}-\d{2}$/.test(m)) month = m;
+    var mg = localStorage.getItem(LS_MIGRATED);
+    if (mg) {
+      var obj3 = JSON.parse(mg);
+      if (obj3 && typeof obj3 === 'object') migratedInfo = obj3;
+    }
     var th = localStorage.getItem(LS_THEME);
     if (th === 'light' || th === 'dark' || th === 'auto') document.documentElement.setAttribute('data-theme', th);
   } catch (e) {
     storageOK = false;
   }
   state = normalizeState(books[month]);
+  noteMigration(month);
 }
 
 var saveTimer = null;
@@ -1042,8 +1161,11 @@ function syncLabels(c) {
     'rev.localCurrency': inc ? '공급가액 ' + won(c.rev.netBy.localCurrency) : '부가세 포함 ' + won(c.rev.netBy.localCurrency * 1.1),
     'rev.cash': inc ? '공급가액 ' + won(c.rev.netBy.cash) : '부가세 포함 ' + won(c.rev.netBy.cash * 1.1),
     'rev.delivery': inc ? '공급가액 ' + won(c.rev.netBy.delivery) : '부가세 포함 ' + won(c.rev.netBy.delivery * 1.1),
-    'cogs.beans': netLabel(c.lines.beans, state.cogs.beansVat),
-    'cogs.packaging': netLabel(c.lines.packaging, state.cogs.packVat),
+    'cogs.marketbom': netLabel(c.lines.marketbom, state.cogs.marketbomVat),
+    'cogs.msfood': netLabel(c.lines.msfood, state.cogs.msfoodVat),
+    'cogs.baeminMart': netLabel(c.lines.baeminMart, state.cogs.baeminMartVat),
+    'cogs.naverShop': netLabel(c.lines.naverShop, state.cogs.naverShopVat),
+    'cogs.otherMaterials': netLabel(c.lines.otherMaterials, state.cogs.otherMaterialsVat),
     'cogs.cardFee': netLabel(c.lines.cardFee, state.cogs.cardVat),
     'cogs.delFee': netLabel(c.lines.delFee, state.cogs.delVat),
     'fixed.rent': netLabel(c.lines.rent, state.fixed.rentVat),
@@ -1116,7 +1238,7 @@ function renderDonut(c) {
   var svg = document.getElementById('donut');
   var profit = c.totals.opProfit;
   var parts = [
-    { label: '원재료·포장재', value: c.totals.cogsNet, color: '#b9764a' },
+    { label: '재료비·포장재', value: c.totals.cogsNet, color: '#b9764a' },
     { label: '인건비', value: c.lines.labor.net, color: '#8d6e56' },
     { label: '임차·관리·로열티', value: c.totals.rentRoyNet, color: '#c9a227' },
     { label: '수수료·기타', value: c.totals.feeNet + c.totals.otherFixedNet, color: '#7f9a86' }
@@ -1289,8 +1411,12 @@ function renderTable(c) {
   line('공급가액 / 매출세액', numText(c.rev.net) + ' / ' + numText(c.rev.vat));
 
   grp('2) 매출원가 · 변동비');
-  line('원두·음료 부재료', numText(c.lines.beans.net));
-  line('포장재·소모품', numText(c.lines.packaging.net));
+  line('마켓봄', numText(c.lines.marketbom.net));
+  line('엠즈푸드', numText(c.lines.msfood.net));
+  line('배민상회', numText(c.lines.baeminMart.net));
+  line('네이버쇼핑', numText(c.lines.naverShop.net));
+  line('기타 재료·사입', numText(c.lines.otherMaterials.net));
+  line('재료비 합계', '<b>' + numText(c.totals.materialsNet) + '</b>');
   line('카드·간편결제 수수료', numText(c.lines.cardFee.net));
   line('배달앱 수수료·배달비', numText(c.lines.delFee.net));
   line('<b>변동비 합계</b>', '<b>' + numText(c.totals.varNet) + '</b>');
@@ -1337,6 +1463,16 @@ function renderLegacyNote() {
   }
 }
 
+function renderMigratedNote() {
+  var el = document.getElementById('cogsMigrated');
+  if (!el) return;
+  var info = migratedInfo[month];
+  if (!info) { el.style.display = 'none'; el.textContent = ''; return; }
+  el.style.display = '';
+  el.textContent = '예전에 입력한 「원두·음료 부재료」 + 「포장재·소모품」 합계 ' + won(info.from)
+    + '을(를) 「기타 재료·사입」으로 그대로 옮겨 두었어요. 이제 마켓봄 · 엠즈푸드 · 배민상회 · 네이버쇼핑으로 나눠 넣으면 더 정확해져요.';
+}
+
 function render() {
   var c = computePnl(state);
   syncInputs(c);
@@ -1348,6 +1484,7 @@ function render() {
   renderInsights(c);
   renderTable(c);
   renderLegacyNote();
+  renderMigratedNote();
   window.__pnlLast = c;
 }
 
@@ -1384,6 +1521,7 @@ function bind() {
     } catch (err) { /* 미지원 브라우저 무시 */ }
 
     setP(state, path, decimal ? (raw === '' ? 0 : Number(raw)) : (raw ? Number(raw) : 0));
+    if (materialPath(path) && migratedInfo[month]) { delete migratedInfo[month]; saveMigratedInfo(); }
     persist();
     render();
   });
@@ -1429,6 +1567,7 @@ function bind() {
     persist(true);                       /* 지금 달 입력분을 먼저 확정 저장 */
     month = v;
     state = normalizeState(books[month]);
+    noteMigration(month);
     try { localStorage.setItem(LS_MONTH, month); } catch (e) { }
     refreshSaved();
     render();
@@ -1449,6 +1588,7 @@ function bind() {
     var c0 = computePnl(state);
     if ((c0.rev.sum > 0 || c0.totals.costNet > 0) && !confirm(monthLabel(prev) + ' 자료로 덮어쓸까요? 지금 입력한 ' + monthLabel(month) + ' 값은 사라져요.')) return;
     state = normalizeState(JSON.parse(JSON.stringify(src)));
+    noteMigration(month);
     persist(true);
     render();
     toast(monthLabel(prev) + ' 값을 불러왔어요');
@@ -1516,8 +1656,13 @@ function exportCsv() {
   add('매출', '매출 합계', inc ? '포함' : '별도', Math.round(c.rev.sum), Math.round(c.rev.net), Math.round(c.rev.vat));
 
   function costLine(g, n, L, vat) { add(g, n, VAT_LABEL[vat], Math.round(L.amount), Math.round(L.net), Math.round(L.vat)); }
-  costLine('변동비', '원두·음료 부재료', c.lines.beans, state.cogs.beansVat);
-  costLine('변동비', '포장재·소모품', c.lines.packaging, state.cogs.packVat);
+  costLine('변동비', '마켓봄', c.lines.marketbom, state.cogs.marketbomVat);
+  costLine('변동비', '엠즈푸드', c.lines.msfood, state.cogs.msfoodVat);
+  costLine('변동비', '배민상회', c.lines.baeminMart, state.cogs.baeminMartVat);
+  costLine('변동비', '네이버쇼핑', c.lines.naverShop, state.cogs.naverShopVat);
+  costLine('변동비', '기타 재료·사입', c.lines.otherMaterials, state.cogs.otherMaterialsVat);
+  add('변동비', '재료비 합계', '', Math.round(c.totals.materialGross), Math.round(c.totals.materialsNet),
+    Math.round(c.totals.materialGross - c.totals.materialsNet));
   costLine('변동비', '카드·간편결제 수수료', c.lines.cardFee, state.cogs.cardVat);
   costLine('변동비', '배달앱 수수료·배달비', c.lines.delFee, state.cogs.delVat);
   add('변동비', '변동비 합계', '', Math.round(c.totals.varGross), Math.round(c.totals.varNet), Math.round(c.totals.varGross - c.totals.varNet));

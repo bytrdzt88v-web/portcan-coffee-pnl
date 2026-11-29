@@ -500,8 +500,8 @@
     </div>
 
     <div class="row">
-      <div class="lbl"><span class="name">인건비</span><span class="hint">직원·알바 급여 + 4대보험 사업주 부담분</span></div>
-      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="fixed.labor" id="f-fixed-labor" placeholder="0"><span class="unit">원</span></div>
+      <div class="lbl"><span class="name">인건비</span><span class="hint">직원·알바 급여 + 4대보험 사업주 부담분 · 기본 7,981,820원 (수정 가능)</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="fixed.labor" id="f-fixed-labor" placeholder="7,981,820"><span class="unit">원</span></div>
       <div class="sub"><span class="pv" data-net="fixed.labor"></span>
         <span class="vat exempt">부가세 면세</span></div>
     </div>
@@ -577,7 +577,7 @@
     </div>
 
     <div class="total"><span class="t">고정비 합계</span><span class="n" id="fixedTotal">0원</span></div>
-    <div class="sub" style="margin-top:4px">기본값 = 2026년 11월 기준 매장 실제 고정비 · 부가세는 항목별 ‘별도’로 잡혀 있어요 · 관리비만 월별 고지서 금액으로 넣으면 됩니다</div>
+    <div class="sub" style="margin-top:4px">기본값 = 2026년 11월 기준 매장 실제 고정비 · 인건비는 7,981,820원(면세, 수정 가능) · 부가세는 항목별 ‘별도’로 잡혀 있어요 · 관리비는 매달 고지서 금액으로 바꿔 주세요</div>
     <div class="sub" style="margin-top:6px" id="fixedNote"></div>
   </section>
 
@@ -827,6 +827,10 @@ var LS_THEME = 'portcan-pnl:v2:theme';
 var LS_MONTH = 'portcan-pnl:v2:month';
 var LS_SAVED = 'portcan-pnl:v2:saved';
 
+/* 인건비 기본값 (면세) — 2026-11 기준
+   4대보험 직원 2명 실수령 3,576,020 + 사업주 4대보험 1,405,800 + 3.3% 직원 1명 3,000,000 = 7,981,820원 */
+var LABOR_DEFAULT = 7981820;
+
 /* 매장 실제 고정비 (2026-11 기준, 모두 부가세 별도) */
 function defaultState() {
   return {
@@ -844,7 +848,7 @@ function defaultState() {
     fixed: {
       rent: 1900000, rentVat: 'excl',          /* 임대료 */
       mgmt: 0, mgmtVat: 'incl',                /* 관리비 (고지서 총액, 참고 704,346) */
-      labor: 0,                                /* 인건비 (면세) */
+      labor: LABOR_DEFAULT,                    /* 인건비 (면세) — 그대로 쓰거나 필요하면 수정 */
       internet: 47000, internetVat: 'excl',    /* 인터넷 */
       pos: 30000, posVat: 'excl',              /* 포스 프로그램 사용료 */
       posInst: 19000, posInstVat: 'excl',      /* 포스기 할부금 */
@@ -1021,8 +1025,32 @@ function loadAll() {
   } catch (e) {
     storageOK = false;
   }
+  fillLaborOnce();          /* 인건비 기본값 — 저장된 달에 한 번만 */
   state = normalizeState(books[month]);
   noteMigration(month);
+}
+
+/* 인건비 기본값 한 번만 채우기
+   예전 기본값이 0이었기 때문에, 이미 저장된 달도 인건비가 0(또는 없음)으로 남아 있다.
+   이번 버전에서 처음 열 때 그런 달만 7,981,820원으로 채워 두고, 이후에는 사용자가 0으로 비워도
+   다시 채우지 않는다(한 번 채운 기록은 LS_LABOR 로 남긴다). 0이 아닌 저장값은 건드리지 않는다. */
+var LS_LABOR = 'portcan-pnl:v2:labor-default';
+function fillLaborOnce() {
+  if (!storageOK) return false;
+  var done = null;
+  try { done = localStorage.getItem(LS_LABOR); } catch (e) { return false; }
+  if (done === '1') return false;
+  var changed = false;
+  Object.keys(books).forEach(function (m) {
+    var b = books[m];
+    if (!b || typeof b !== 'object' || !b.fixed || typeof b.fixed !== 'object') return;
+    if (!(pnlNum(b.fixed.labor) > 0)) { b.fixed.labor = LABOR_DEFAULT; changed = true; }
+  });
+  try {
+    localStorage.setItem(LS_LABOR, '1');
+    if (changed) localStorage.setItem(LS_BOOKS, JSON.stringify(books));
+  } catch (e) { return false; }
+  return changed;
 }
 
 var saveTimer = null;
@@ -1087,12 +1115,12 @@ function updateSaved(ok, text, flash) {
 
 /* ---------- toast ---------- */
 var toastTimer = null;
-function toast(msg) {
+function toast(msg, ms) {
   var el = document.getElementById('toast');
   el.textContent = msg;
   el.classList.add('on');
   if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { el.classList.remove('on'); }, 2300);
+  toastTimer = setTimeout(function () { el.classList.remove('on'); }, ms || 2300);
 }
 
 /* ---------- inputs ---------- */
@@ -1706,16 +1734,168 @@ function exportCsv() {
 }
 
 /* =========================================================================
+   URL 한 번에 채우기  —  ?m=2026-11&mgmt=704346&labor=7981820&mgmtVat=incl
+   · m=YYYY-MM 이 있으면 그 달로 전환 (저장된 자료가 있으면 그대로 열고, 없으면 기본값)
+   · 나머지 키는 그 항목만 덮어쓰고 바로 저장한 뒤 주소창의 쿼리를 지운다
+     → 새로고침해도 예전 링크 값이 다시 덮어쓰지 않는다
+   · 키는 항목 이름(labor, mgmt, marketbom, msfood, baeminMart, naverShop, otherMaterials,
+     rent, internet, pos, posInst, rider, tax, royAmount, etc, card, localCurrency, cash, delivery,
+     cardAmount, delAmount, cardRate, delRate, americano, days, mgmtVat, marketbomVat …)
+     또는 전체 경로(fixed.labor, cogs.msfood …) 둘 다 된다.
+   ========================================================================= */
+var QUERY_INDEX = null;
+var QUERY_LABELS = {
+  'rev.card': '카드 매출', 'rev.localCurrency': '지역화폐', 'rev.cash': '현금 매출', 'rev.delivery': '배달 매출',
+  'cogs.marketbom': '마켓봄', 'cogs.msfood': '엠즈푸드', 'cogs.baeminMart': '배민상회',
+  'cogs.naverShop': '네이버쇼핑', 'cogs.otherMaterials': '기타 재료',
+  'cogs.cardAmount': '카드 수수료', 'cogs.cardRate': '카드 요율',
+  'cogs.delAmount': '배달 수수료', 'cogs.delRate': '배달 요율',
+  'cogs.cardVat': '카드 수수료 부가세', 'cogs.delVat': '배달 수수료 부가세',
+  'cogs.cardMode': '카드 수수료 방식', 'cogs.delMode': '배달 수수료 방식',
+  'fixed.rent': '임대료', 'fixed.mgmt': '관리비', 'fixed.labor': '인건비',
+  'fixed.internet': '인터넷', 'fixed.pos': '포스 사용료', 'fixed.posInst': '포스 할부금',
+  'fixed.rider': '배달대행 월비', 'fixed.tax': '세무 기장료',
+  'fixed.royAmount': '로열티', 'fixed.royRate': '로열티 요율', 'fixed.royMode': '로열티 방식',
+  'fixed.etc': '기타 고정비',
+  'opts.americano': '아메리카노 기준가', 'opts.days': '영업일수',
+  'vatMode': '매출 부가세 기준'
+};
+var QUERY_MODES = {
+  'cogs.cardMode': ['auto', 'manual'],
+  'cogs.delMode': ['auto', 'manual'],
+  'fixed.royMode': ['fixed', 'percent']
+};
+
+function queryKindOf(path) {
+  if (path === 'vatMode') return 'vatMode';
+  if (/Vat$/.test(path)) return 'vat';
+  if (/Mode$/.test(path)) return 'mode';
+  if (/Rate$/.test(path)) return 'rate';
+  return 'amount';
+}
+/* 기본 상태의 모든 필드 경로 + 짧은 이름(labor, mgmt …) 색인 */
+function queryIndex() {
+  if (QUERY_INDEX) return QUERY_INDEX;
+  var idx = {};
+  (function walk(o, pre) {
+    Object.keys(o).forEach(function (k) {
+      var p = pre ? pre + '.' + k : k;
+      var v = o[k];
+      if (v && typeof v === 'object') { walk(v, p); return; }
+      var short = p.split('.').pop().toLowerCase();
+      if (!idx[short]) idx[short] = p;
+    });
+  })(defaultState(), '');
+  Object.keys(idx).forEach(function (k) { idx[idx[k].toLowerCase()] = idx[k]; });
+  QUERY_INDEX = idx;
+  return idx;
+}
+function queryPath(key) {
+  var idx = queryIndex();
+  var k = String(key == null ? '' : key).replace(/[\s_-]/g, '').toLowerCase();
+  return idx[k] || null;
+}
+function queryDecode(s) {
+  var t = String(s == null ? '' : s).replace(/\+/g, ' ');
+  try { return decodeURIComponent(t).trim(); } catch (e) { return t.trim(); }
+}
+function queryValue(path, raw) {
+  var kind = queryKindOf(path);
+  var v = String(raw == null ? '' : raw).trim();
+  if (kind === 'vat') return (v === 'incl' || v === 'excl' || v === 'none') ? v : null;
+  if (kind === 'vatMode') return (v === 'included' || v === 'excluded') ? v : null;
+  if (kind === 'mode') return (QUERY_MODES[path] || []).indexOf(v) > -1 ? v : null;
+  var cleaned = v.replace(/,/g, '').replace(/원/g, '').replace(/\s/g, '');
+  if (!/^[0-9][0-9.]*$/.test(cleaned)) return null;
+  var n = Number(cleaned);
+  if (!isFinite(n) || n < 0) return null;
+  if (kind === 'rate') return n > 100 ? null : (Math.round(n * 100) / 100);
+  if (n > 1000000000000) return null;
+  return Math.round(n);
+}
+function readQuery() {
+  var out = { month: '', fields: [], has: false };
+  var search = '';
+  try { search = String((window.location && window.location.search) || ''); } catch (e) { return out; }
+  if (search.length < 2) return out;
+  out.has = true;
+  var pairs = search.replace(/^\?/, '').split('&');
+  for (var i = 0; i < pairs.length; i++) {
+    if (!pairs[i]) continue;
+    var eq = pairs[i].indexOf('=');
+    var key = queryDecode(eq < 0 ? pairs[i] : pairs[i].slice(0, eq));
+    var raw = eq < 0 ? '' : queryDecode(pairs[i].slice(eq + 1));
+    if (!key) continue;
+    var low = key.toLowerCase();
+    if (low === 'm' || low === 'month') {
+      if (/^\d{4}-\d{2}$/.test(raw)) out.month = raw;
+      continue;
+    }
+    var path = queryPath(key);
+    if (!path) continue;
+    var val = queryValue(path, raw);
+    if (val === null) continue;
+    out.fields.push({ path: path, value: val });
+  }
+  return out;
+}
+function queryLabel(path) {
+  if (QUERY_LABELS[path]) return QUERY_LABELS[path];
+  if (/Vat$/.test(path)) return (QUERY_LABELS[path.slice(0, -3)] || path.slice(0, -3)) + ' 부가세';
+  return path;
+}
+/* 넘어온 항목만 덮어쓰고 저장한다 (건드리지 않은 값은 그대로) */
+function applyQuery(q) {
+  var names = [];
+  if (!q || !q.fields || !q.fields.length) return names;
+  var touched = {};
+  q.fields.forEach(function (f) { touched[f.path] = true; });
+  q.fields.forEach(function (f) { setP(state, f.path, f.value); });
+  /* 금액을 직접 넘겼으면 자동계산에 묻히지 않도록 '직접입력'으로 맞춘다 */
+  if (touched['cogs.cardAmount'] && !touched['cogs.cardMode']) state.cogs.cardMode = 'manual';
+  if (touched['cogs.delAmount'] && !touched['cogs.delMode']) state.cogs.delMode = 'manual';
+  q.fields.forEach(function (f) {
+    var n = queryLabel(f.path);
+    if (names.indexOf(n) < 0) names.push(n);
+  });
+  persist(true);
+  return names;
+}
+function queryToast(names) {
+  var list = names.slice(0, 3).join(' · ') + (names.length > 3 ? ' 등' : '');
+  return monthLabel(month) + ' · ' + list + ' 반영 완료';
+}
+/* 주소창의 쿼리만 지운다 (해시·경로는 그대로) */
+function cleanUrlQuery() {
+  try {
+    if (!window.location.search) return;
+    var clean = window.location.pathname + window.location.hash;
+    if (window.history && window.history.replaceState) window.history.replaceState(null, '', clean);
+  } catch (e) { /* file:// 등에서 막히면 그냥 둔다 */ }
+}
+
+/* =========================================================================
    START
    ========================================================================= */
 (function start() {
+  var q = readQuery();
   loadAll();
+  if (q.month) {
+    month = q.month;
+    state = normalizeState(books[month]);
+    noteMigration(month);
+    try { localStorage.setItem(LS_MONTH, month); } catch (e) { }
+  }
+  var filled = applyQuery(q);
   document.getElementById('monthInput').value = month;
   var th = document.documentElement.getAttribute('data-theme') || 'auto';
   document.getElementById('themeBtn').textContent = th === 'auto' ? '🌓 자동' : (th === 'light' ? '☀️ 라이트' : '🌙 다크');
   bind();
   render();
   if (!storageOK) updateSaved(false); else refreshSaved();
+  if (filled.length) toast(queryToast(filled), 4200);
+  else if (q.month) toast(monthLabel(month) + (books[month] ? ' 자료를 열었어요' : ' 새 달이에요 · 입력하면 자동 저장'));
+  if (q.has) cleanUrlQuery();
 })();
 </script>
 </body>

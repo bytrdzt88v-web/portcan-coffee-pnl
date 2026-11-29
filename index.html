@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#6f4e37">
-<title>포트캔커피 기흥테라타워점 · 손익계산서</title>
+<title>카페 월간 손익계산서</title>
 <style>
   :root{
     --bg:#f6f2ec; --bg2:#efe8df; --card:#fffdf9; --card2:#faf5ee;
@@ -272,7 +272,7 @@
   <div class="wrap">
     <div class="brandline">
       <div class="logo">☕</div>
-      <h1>포트캔커피 기흥테라타워점<small>월간 손익계산서 · 입력하면 바로 계산</small></h1>
+      <h1>내 카페<small>월간 손익계산서 · 입력하면 바로 계산</small></h1>
       <div class="spacer"></div>
       <button class="iconbtn" id="themeBtn" type="button" title="화면 밝기 전환">🌓 자동</button>
     </div>
@@ -492,7 +492,7 @@
     </div>
 
     <div class="row">
-      <div class="lbl"><span class="name">관리비</span><span class="hint">전기·수도 포함 · C-L163 26개월 평균 704,346원 (고지서 총액)</span></div>
+      <div class="lbl"><span class="name">관리비</span><span class="hint">전기·수도 포함 · 최근 26개월 평균 704,346원 (고지서 총액)</span></div>
       <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="fixed.mgmt" id="f-fixed-mgmt" placeholder="704,346"><span class="unit">원</span></div>
       <div class="sub"><span class="pv" data-net="fixed.mgmt"></span>
         <select class="vatsel incl" data-vat="fixed.mgmtVat" aria-label="관리비 부가세 처리">
@@ -614,7 +614,7 @@
 
   <footer class="no-print">
     입력한 값은 이 브라우저에만 저장돼요 (서버 전송 없음). 아이폰은 사파리 <b>공유 → 홈 화면에 추가</b>로 앱처럼 열 수 있어요.<br>
-    포트캔커피 기흥테라타워점 · 일반과세자 기준 참고용 계산기
+    내 카페 · 일반과세자 기준 참고용 계산기
   </footer>
 </div>
 
@@ -622,7 +622,7 @@
 
 <script>
 /* =========================================================================
-   포트캔커피 기흥테라타워점 · 월간 손익계산서
+   카페 · 월간 손익계산서
    단일 파일 / 외부 라이브러리 없음 / 오프라인 동작
    ========================================================================= */
 'use strict';
@@ -1422,7 +1422,7 @@ function renderInsights(c) {
 function renderTable(c) {
   var inc = c.mode === 'included';
   document.getElementById('printHead').innerHTML =
-    '<b>포트캔커피 기흥테라타워점</b> · ' + monthLabel(month) + ' 손익계산서'
+    '<b>내 카페</b> · ' + monthLabel(month) + ' 손익계산서'
     + '<div style="font-size:9pt;margin-top:2pt">금액 단위: 원 · '
     + (inc ? '매출은 부가세 포함 입력, 손익은 부가세 제외' : '매출은 공급가액 기준') + ' · 출력일 '
     + new Date().toLocaleDateString('ko-KR') + '</div>';
@@ -1671,7 +1671,7 @@ function exportCsv() {
   var c = computePnl(state);
   var inc = c.mode === 'included';
   var rows = [];
-  rows.push(['포트캔커피 기흥테라타워점 손익계산서', monthLabel(month)]);
+  rows.push(['카페 월간 손익계산서', monthLabel(month)]);
   rows.push(['기준', inc ? '매출 부가세 포함 입력 / 손익은 부가세 제외' : '매출 공급가액 기준']);
   rows.push(['출력일', new Date().toLocaleString('ko-KR')]);
   rows.push([]);
@@ -1727,7 +1727,7 @@ function exportCsv() {
   var url = URL.createObjectURL(blob);
   var a = document.createElement('a');
   a.href = url;
-  a.download = '포트캔커피_손익계산서_' + month + '.csv';
+  a.download = '카페_손익계산서_' + month + '.csv';
   document.body.appendChild(a);
   a.click();
   setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);

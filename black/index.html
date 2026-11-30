@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0d10">
+<title>카페 월간 손익계산서</title>
+<style>
+  :root{
+    --bg:#0d0d10; --bg2:#141418;
+    --card:#18181d; --card2:#1f1f26; --field:#121216;
+    --ink:#f3f4f6; --ink2:#d5d8df; --muted:#9ca3af;
+    --line:#2a2a35; --line2:#232330;
+    --silver:#e9eaee; --silver2:#c6cad2; --steel:#8b93a3;
+    --pos:#34d399; --pos-bg:rgba(52,211,153,.12);
+    --neg:#fb7185; --neg-bg:rgba(251,113,133,.12);
+    --warn:#fbbf24; --warn-bg:rgba(251,191,36,.12);
+    --amber:#d9a13f;
+    --shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 14px 34px -22px rgba(0,0,0,.95);
+    --r:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(1100px 460px at 50% -12%, rgba(255,255,255,.055), transparent 62%),
+      linear-gradient(180deg,var(--bg) 0%, var(--bg2) 100%);
+    background-attachment:fixed;
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","맑은 고딕",system-ui,"Segoe UI",Roboto,sans-serif;
+    font-size:15px; line-height:1.5;
+    -webkit-text-size-adjust:100%;
+    padding-bottom:calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 14px}
+  /* ---------- header ---------- */
+  header.top{
+    background:linear-gradient(180deg,rgba(28,28,34,.96) 0%, rgba(17,17,21,.94) 100%);
+    border-bottom:1px solid var(--line);
+    color:var(--ink); padding:calc(18px + env(safe-area-inset-top)) 0 16px;
+    border-radius:0 0 22px 22px; box-shadow:0 24px 50px -40px #000;
+    position:relative;
+  }
+  header.top::after{
+    content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(233,234,238,.32),transparent);
+  }
+  .brandline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .logo{
+    width:38px;height:38px;flex:0 0 auto;border-radius:12px;
+    background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));
+    display:grid;place-items:center;font-size:18px;border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 1px 0 rgba(255,255,255,.12) inset;
+  }
+  h1{font-size:17px;margin:0;font-weight:750;letter-spacing:-.3px;line-height:1.25;color:#f8f8fa}
+  h1 small{display:block;font-size:11.5px;font-weight:500;color:var(--muted);letter-spacing:.2px;margin-top:2px}
+  .spacer{flex:1 1 auto}
+  .monthbar{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .monthbar label{font-size:12px;color:var(--muted)}
+  input[type="month"]{
+    font-family:inherit;font-size:15px;font-weight:700;color:var(--ink);
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+    border-radius:11px;padding:8px 10px;min-width:150px;color-scheme:dark;
+  }
+  input[type="month"]::-webkit-calendar-picker-indicator{filter:invert(1) brightness(.85);opacity:.75;cursor:pointer}
+  .saved{
+    font-family:inherit;font-size:11.5px;color:var(--ink2);display:inline-flex;align-items:center;gap:5px;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:999px;
+    padding:5px 10px;cursor:pointer;transition:background .15s,transform .08s,border-color .15s;white-space:nowrap;
+  }
+  .saved:hover{background:rgba(255,255,255,.09)}
+  .saved:active{transform:scale(.97)}
+  .saved.flash{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.45);color:#c9f5e4}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--pos);display:inline-block;flex:0 0 auto;box-shadow:0 0 8px rgba(52,211,153,.7)}
+  .dot.off{background:var(--warn);box-shadow:none}
+  /* ---------- toolbar ---------- */
+  .toolbar{
+    display:flex;flex-wrap:wrap;gap:7px;padding:12px 0 2px;
+  }
+  .btn{
+    flex:0 0 auto;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink2);
+    background:linear-gradient(180deg,#1b1b21,#16161b);border:1px solid var(--line);border-radius:11px;padding:9px 13px;
+    cursor:pointer;box-shadow:var(--shadow);white-space:nowrap;
+    transition:transform .08s ease, border-color .15s, background .15s;
+  }
+  .btn:hover{border-color:#3a3a47}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{
+    background:linear-gradient(180deg,#f6f6f8 0%,#d9dbe1 60%,#c9ccd4 100%);
+    border-color:#e7e8ec;color:#0b0b0e;font-weight:750;
+  }
+  .btn.danger{color:var(--neg)}
+  /* ---------- KPI ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}
+  @media(min-width:640px){ .kpis{grid-template-columns:repeat(3,1fr)} }
+  @media(min-width:920px){ .kpis{grid-template-columns:repeat(6,1fr)} }
+  .kpi{
+    background:linear-gradient(180deg,#191920,#16161b);
+    border:1px solid var(--line);border-radius:14px;padding:11px 12px 10px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .kpi::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.10),transparent)}
+  .kpi .k{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:-.1px}
+  .kpi .v{font-size:19px;font-weight:800;letter-spacing:-.6px;margin-top:3px;font-variant-numeric:tabular-nums;color:#f7f7f9}
+  .kpi .s{font-size:10.5px;color:var(--muted);margin-top:2px;letter-spacing:-.2px}
+  .kpi.hl{background:linear-gradient(150deg,#1d1d25 0%, #26262f 100%);border-color:#3a3a46}
+  .v.pos{color:var(--pos)} .v.neg{color:var(--neg)}
+  /* ---------- cards ---------- */
+  .card{
+    background:linear-gradient(180deg,#191920 0%, #16161b 100%);
+    border:1px solid var(--line);border-radius:var(--r);
+    padding:14px;margin-top:12px;box-shadow:var(--shadow);overflow:hidden;
+  }
+  .card > h2{
+    font-size:14px;margin:0 0 10px;font-weight:750;letter-spacing:-.2px;color:#f5f5f7;
+    display:flex;align-items:center;gap:7px;
+  }
+  .card > h2 .num{
+    flex:0 0 auto;width:20px;height:20px;border-radius:7px;
+    background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));
+    border:1px solid rgba(255,255,255,.12);color:#dfe1e7;
+    font-size:11.5px;display:grid;place-items:center;font-weight:800
+  }
+  .card > h2 .tail{margin-left:auto;font-size:11px;color:var(--muted);font-weight:500}
+  .grid2{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:820px){ .grid2{grid-template-columns:1.15fr 1fr} .grid2 > .card{margin-top:12px} }
+  /* ---------- rows / inputs ---------- */
+  .row{
+    display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;
+    padding:10px 0;border-bottom:1px solid var(--line2);
+  }
+  .row:last-child{border-bottom:none}
+  .row .lbl{min-width:0}
+  .row .name{font-size:13.5px;font-weight:650;display:block;letter-spacing:-.2px;color:#eceef2}
+  .row .hint{font-size:11px;color:var(--muted);display:block;margin-top:1px;letter-spacing:-.2px}
+  .amt{display:flex;align-items:center;gap:4px;justify-self:end}
+  .amt input, .amt .ro{
+    width:124px;max-width:40vw;text-align:right;font-family:inherit;font-size:15.5px;font-weight:700;
+    font-variant-numeric:tabular-nums;letter-spacing:-.4px;color:var(--ink);
+    background:var(--field);border:1.5px solid #2e2e3a;border-radius:10px;padding:8px 9px;
+    -webkit-appearance:none;appearance:none;
+    box-shadow:0 1px 0 rgba(255,255,255,.03) inset;
+  }
+  .amt input:hover{border-color:#3a3a48}
+  .amt input:focus{outline:none;border-color:#9aa3b2;background:#151519;box-shadow:0 0 0 3px rgba(180,190,205,.13)}
+  .amt input:disabled, .amt .ro{color:var(--silver2);opacity:.9;background:#1a1a21}
+  .amt .unit{font-size:11.5px;color:var(--muted);width:12px}
+  .amt input::placeholder{color:#6b7280;opacity:.7;font-weight:600}
+  .sub{
+    grid-column:1 / -1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    margin-top:-1px;font-size:11px;color:var(--muted)
+  }
+  .pv{font-variant-numeric:tabular-nums}
+  .share{
+    display:inline-block;min-width:44px;text-align:center;font-size:10.5px;font-weight:700;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.07);
+    color:#d3d7df;border-radius:999px;padding:1px 7px;
+  }
+  /* segmented */
+  .seg{display:inline-flex;background:var(--field);border:1px solid #2e2e3a;border-radius:9px;padding:2px;gap:2px}
+  .seg button{
+    font-family:inherit;font-size:11px;font-weight:650;color:var(--muted);background:transparent;border:0;
+    border-radius:7px;padding:4px 8px;cursor:pointer;white-space:nowrap
+  }
+  .seg button[aria-pressed="true"]{
+    background:linear-gradient(180deg,#f2f3f6,#d5d8de);color:#111114;box-shadow:0 1px 3px rgba(0,0,0,.5)
+  }
+  .mini{width:64px;flex:0 0 auto;text-align:right;font-family:inherit;font-size:12.5px;font-weight:700;
+    background:var(--field);border:1.5px solid #2e2e3a;border-radius:8px;padding:5px 7px;color:var(--ink);-webkit-appearance:none}
+  .mini:focus{outline:none;border-color:#9aa3b2}
+  .vat input.mini{width:46px;height:auto;flex:0 0 auto}
+  .vatsel{
+    font-family:inherit;font-size:11px;font-weight:700;color:var(--ink2);background:var(--field);
+    border:1px solid #2e2e3a;border-radius:8px;padding:3px 3px 3px 5px;cursor:pointer;letter-spacing:-.3px;
+    color-scheme:dark;
+  }
+  .vatsel.excl{color:#f0c07a;border-color:rgba(217,161,63,.42);background:rgba(217,161,63,.10)}
+  .vatsel.incl{color:#93ddbe;border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.09)}
+  .vatsel.none{color:var(--muted);border-color:#2e2e3a;background:rgba(255,255,255,.03)}
+  .vat{
+    display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--ink2);font-weight:600;
+    background:rgba(255,255,255,.04);border:1px solid #2e2e3a;border-radius:999px;padding:3px 9px 3px 7px;
+  }
+  .vat input{width:13px;height:13px;margin:0;accent-color:#34d399}
+  .vat.exempt{opacity:.85;border-style:dashed;color:var(--muted)}
+  .total{
+    display:flex;align-items:baseline;gap:8px;margin-top:10px;padding:11px 12px;border-radius:12px;
+    background:linear-gradient(90deg,rgba(255,255,255,.075),rgba(255,255,255,.02));
+    border:1px solid #2e2e3a;color:#f4f5f7;font-weight:800;
+    box-shadow:0 1px 0 rgba(255,255,255,.05) inset;
+  }
+  .total .t{font-size:12px;font-weight:700;color:var(--silver2)}
+  .total .n{margin-left:auto;font-size:18px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+  /* ---------- donut & bars ---------- */
+  .donutwrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .donutwrap svg{flex:0 0 auto;color:#e9eaee}
+  .legend{flex:1 1 170px;display:grid;gap:6px;min-width:150px}
+  .lg{display:flex;align-items:center;gap:7px;font-size:12px}
+  .lg i{width:9px;height:9px;border-radius:3px;flex:0 0 auto;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+  .lg .nm{color:var(--ink2);letter-spacing:-.2px}
+  .lg .vl{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;color:#e8eaee}
+  .bars{display:grid;gap:11px;margin-top:2px}
+  .bar .bt{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+  .bar .bt b{font-weight:700;color:#e8eaee}
+  .bar .bt span{color:var(--muted);font-variant-numeric:tabular-nums}
+  .track{height:9px;border-radius:99px;background:#22222b;overflow:hidden;position:relative;box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+  .track i{display:block;height:100%;border-radius:99px;transition:width .25s ease}
+  .legendnote{font-size:10.5px;color:var(--muted);margin-top:8px;line-height:1.45}
+  /* ---------- BEP ---------- */
+  .bepgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+  @media(min-width:640px){ .bepgrid{grid-template-columns:repeat(4,1fr)} }
+  .bepbox{background:rgba(255,255,255,.035);border:1px solid var(--line2);border-radius:12px;padding:10px 11px}
+  .bepbox .k{font-size:11px;color:var(--muted);font-weight:650}
+  .bepbox .v{font-size:17px;font-weight:800;letter-spacing:-.5px;margin-top:2px;font-variant-numeric:tabular-nums;color:#f2f3f5}
+  .bepbox .s{font-size:10.5px;color:var(--muted);margin-top:1px}
+  .bepopts{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;padding-top:11px;border-top:1px dashed var(--line)}
+  .bepopts label{font-size:11.5px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+  .bepopts b{color:#e8eaee}
+  /* ---------- insights ---------- */
+  .insights{display:grid;gap:7px}
+  .ins{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.5;letter-spacing:-.2px;color:#dfe2e7}
+  .ins .tag{
+    flex:0 0 auto;font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px;margin-top:1px;
+    letter-spacing:-.1px;border:1px solid transparent
+  }
+  .ins.g .tag{background:var(--pos-bg);color:var(--pos);border-color:rgba(52,211,153,.3)}
+  .ins.w .tag{background:var(--warn-bg);color:var(--warn);border-color:rgba(251,191,36,.28)}
+  .ins.b .tag{background:var(--neg-bg);color:var(--neg);border-color:rgba(251,113,133,.3)}
+  .ins.n .tag{background:rgba(255,255,255,.05);color:var(--muted);border-color:var(--line)}
+  .ins b{color:#fff}
+  /* ---------- note ---------- */
+  .note{font-size:11.5px;color:var(--muted);line-height:1.6;letter-spacing:-.2px}
+  .note b{color:var(--ink2)}
+  .note ul{margin:6px 0 0;padding-left:16px}
+  .note li{margin:2px 0}
+  .toast{
+    position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(18px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,#f7f7f9,#dcdee4);color:#0d0d10;font-size:12.5px;font-weight:650;padding:10px 16px;border-radius:999px;
+    box-shadow:0 10px 34px rgba(0,0,0,.75);opacity:0;pointer-events:none;transition:all .25s ease;z-index:50;max-width:88vw;text-align:center;
+    word-break:keep-all;line-height:1.45
+  }
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{text-align:center;font-size:10.5px;color:#7d8593;margin-top:18px;line-height:1.6}
+  footer b{color:#b9bfca;font-weight:600}
+  /* ---------- print ---------- */
+  #printTable{display:none}
+  @media print{
+    @page{size:A4;margin:12mm}
+    html,body{background:#fff !important;background-image:none !important;color:#000 !important}
+    body{font-size:10.5pt}
+    header.top{background:#fff !important;color:#000 !important;box-shadow:none;border-bottom:1.5pt solid #000;border-radius:0;padding:0 0 6pt}
+    header.top::after{display:none}
+    .logo{display:none}
+    h1{font-size:15pt;color:#000 !important} h1 small{color:#444 !important;font-size:9pt}
+    .iconbtn,.toolbar,.no-print,.toast,.share,.seg,.vat,.bepopts,.legendnote,.saved{display:none !important}
+    input[type="month"]{border:0;color:#000;background:#fff;font-size:12pt;padding:0}
+    .kpi,.card,.bepbox{box-shadow:none !important;border:1px solid #ccc !important;background:#fff !important;break-inside:avoid}
+    .kpi::before{display:none}
+    .card{overflow:visible !important}
+    .kpi .v,.bepbox .v,.total .n{color:#000 !important}
+    .total{background:#f4f4f4 !important;border:1px solid #ccc !important;color:#000 !important;box-shadow:none}
+    .total .t{color:#333 !important}
+    /* 다크 테마의 밝은 글자를 인쇄에서는 검정으로 (잉크 절약) */
+    .card, .card *{color:#111 !important}
+    .card > h2 .num{background:#eee !important;border:1px solid #ccc !important}
+    .ins .tag{background:#eee !important;border:1px solid #bbb !important;color:#222 !important}
+    .track{background:#e6e6e6 !important;box-shadow:none !important}
+    .track i{opacity:1 !important}
+    .donutwrap svg{color:#000 !important}
+    .amt input,.amt .ro,.mini{background:#fff !important;border:1px solid #bbb !important;color:#000 !important}
+    .vatsel{background:#fff !important;border:1px solid #bbb !important;color:#444 !important}
+    .kpi,.kpi *,.bepbox,.bepbox *{color:#111 !important}
+    .kpi .v,.bepbox .v{color:#000 !important;font-weight:800 !important}
+    .monthbar label,.card > h2 .tail{color:#333 !important}
+    /* 종이에서는 안내문·보조 문구를 줄여 한 장에 더 담기게 */
+    .row{padding:5pt 0}
+    .row .hint{display:none}
+    .sub{display:none !important}
+    #revNetNote,#cogsNote,#fixedNote{display:block !important;font-size:8.5pt !important;margin-top:3pt !important}
+    .pv{display:none !important}
+    .amt input,.amt .ro{width:100pt !important}
+    .card{margin-top:8pt}
+    .kpis{grid-template-columns:repeat(3,1fr)}
+    .grid2{grid-template-columns:1fr 1fr}
+    #printTable{display:table !important;width:100%;border-collapse:collapse;font-size:9.5pt;margin-top:6pt}
+    #printTable th,#printTable td{border:1px solid #bbb;padding:3pt 5pt;text-align:right}
+    #printTable th:first-child,#printTable td:first-child{text-align:left}
+    #printTable tr.grp td{background:#eee;font-weight:700;text-align:left}
+    .printonly{display:block !important}
+  }
+  .printonly{display:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brandline">
+      <div class="logo">☕</div>
+      <h1>내 카페<small>월간 손익계산서 · 입력하면 바로 계산</small></h1>
+    </div>
+    <div class="monthbar">
+      <label for="monthInput">기준 월</label>
+      <input id="monthInput" type="month" value="2026-11">
+      <button class="saved" id="savedState" type="button" title="눌러서 지금 바로 저장하기"><span class="dot"></span><span id="savedText">자동 저장 켜짐</span></button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="toolbar no-print">
+    <button class="btn" id="btnPrev" type="button">↩︎ 전월 불러오기</button>
+    <button class="btn danger" id="btnReset" type="button">🧹 모두 비우기</button>
+    <button class="btn" id="btnCsv" type="button">⬇︎ CSV 내보내기</button>
+    <button class="btn primary" id="btnPrint" type="button">🖨 인쇄 / PDF 저장</button>
+  </div>
+
+  <!-- KPI -->
+  <section class="kpis" aria-label="핵심 지표">
+    <div class="kpi">
+      <div class="k">총 매출</div>
+      <div class="v" id="kRev">0원</div>
+      <div class="s" id="kRevSub">부가세 포함</div>
+    </div>
+    <div class="kpi">
+      <div class="k">총 비용</div>
+      <div class="v" id="kCost">0원</div>
+      <div class="s" id="kCostSub">변동비 + 고정비</div>
+    </div>
+    <div class="kpi hl">
+      <div class="k">영업이익</div>
+      <div class="v" id="kProfit">0원</div>
+      <div class="s">부가세 제외 기준</div>
+    </div>
+    <div class="kpi hl">
+      <div class="k">영업이익률</div>
+      <div class="v" id="kMargin">0%</div>
+      <div class="s" id="kMarginSub">매출 대비</div>
+    </div>
+    <div class="kpi">
+      <div class="k">매출총이익률</div>
+      <div class="v" id="kGross">0%</div>
+      <div class="s" id="kGrossSub">원재료비 제외</div>
+    </div>
+    <div class="kpi">
+      <div class="k">예상 부가세</div>
+      <div class="v" id="kVat">0원</div>
+      <div class="s" id="kVatSub">납부 예상 참고치</div>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section class="card" aria-label="매출 구성">
+      <h2>매출 구성 <span class="tail" id="donutTail"></span></h2>
+      <div class="donutwrap">
+        <svg id="donut" width="152" height="152" viewBox="0 0 152 152" role="img" aria-label="매출 대비 비용 구성 도넛 차트"></svg>
+        <div class="legend" id="donutLegend"></div>
+      </div>
+      <div class="legendnote" id="donutNote"></div>
+    </section>
+
+    <section class="card" aria-label="비용 비율">
+      <h2>비용 비율 <span class="tail">매출 대비</span></h2>
+      <div class="bars" id="bars"></div>
+      <div class="legendnote">표준선은 카페·소규모 외식업에서 흔히 쓰는 참고 기준이에요. 매장 상황에 맞게 보세요.</div>
+    </section>
+  </div>
+
+  <section class="card" aria-label="손익분기점">
+    <h2>손익분기점 (BEP) <span class="tail" id="bepTail"></span></h2>
+    <div class="bepgrid">
+      <div class="bepbox"><div class="k">월 BEP 매출</div><div class="v" id="bepMonth">0원</div><div class="s">부가세 포함</div></div>
+      <div class="bepbox"><div class="k">일 BEP 매출</div><div class="v" id="bepDay">0원</div><div class="s" id="bepDaySub">30일 기준</div></div>
+      <div class="bepbox"><div class="k">아메리카노 환산</div><div class="v" id="bepCup">0잔</div><div class="s" id="bepCupSub">월 · 2,000원 기준</div></div>
+      <div class="bepbox"><div class="k">현재 매출 여유/부족</div><div class="v" id="bepGap">0원</div><div class="s" id="bepGapSub">BEP 대비</div></div>
+    </div>
+    <div class="bepopts no-print">
+      <label>아메리카노 기준가 <input class="mini" id="optCup" inputmode="numeric" data-num="opts.americano" value="2,000"> 원</label>
+      <label>월 영업일수 <input class="mini" id="optDays" inputmode="numeric" data-num="opts.days" value="30"> 일</label>
+      <label>공헌이익률 <b id="cmRatio">0%</b></label>
+    </div>
+  </section>
+
+  <section class="card" aria-label="진단">
+    <h2>한 줄 진단</h2>
+    <div class="insights" id="insights"></div>
+  </section>
+
+  <!-- 1) 매출 -->
+  <section class="card" id="secRev">
+    <h2><span class="num">1</span>매출 <span class="tail" id="revModeTail">부가세 포함 입력</span></h2>
+    <div class="row">
+      <div class="lbl"><span class="name">매장 카드·간편결제</span><span class="hint">카드·삼성페이·카카오페이·네이버페이 등</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="rev.card" id="f-rev-card" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub"><span class="share" data-share="card">0%</span><span class="pv" data-net="rev.card"></span></div>
+    </div>
+    <div class="row">
+      <div class="lbl"><span class="name">지역화폐</span><span class="hint">지역화폐·지역사랑상품권 등 (카드결제분)</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="rev.localCurrency" id="f-rev-local" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub"><span class="share" data-share="localCurrency">0%</span><span class="pv" data-net="rev.localCurrency"></span></div>
+    </div>
+    <div class="row">
+      <div class="lbl"><span class="name">매장 현금</span><span class="hint">현금·현금영수증 포함</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="rev.cash" id="f-rev-cash" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub"><span class="share" data-share="cash">0%</span><span class="pv" data-net="rev.cash"></span></div>
+    </div>
+    <div class="row">
+      <div class="lbl"><span class="name">배달앱</span><span class="hint">배민·쿠팡이츠·요기요 등 정산 전 금액</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="rev.delivery" id="f-rev-delivery" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub"><span class="share" data-share="delivery">0%</span><span class="pv" data-net="rev.delivery"></span></div>
+    </div>
+    <div class="total"><span class="t">매출 합계</span><span class="n" id="revTotal">0원</span></div>
+    <div class="sub" style="margin-top:6px" id="revNetNote"></div>
+  </section>
+
+  <!-- 2) 변동비 -->
+  <section class="card" id="secCogs">
+    <h2><span class="num">2</span>매출원가 · 변동비 <span class="tail">매출 따라 늘고 주는 비용</span></h2>
+
+    <div class="row">
+      <div class="lbl"><span class="name">원두 · 부자재</span><span class="hint">원두·파우더 등 주 원료 발주</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="cogs.beans" id="f-cogs-beans" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub"><span class="pv" data-net="cogs.beans"></span>
+        <select class="vatsel incl" data-vat="cogs.beansVat" aria-label="원두·부자재 부가세 처리">
+          <option value="incl">부가세 포함</option><option value="excl">부가세 별도</option><option value="none">매입세액 없음</option>
+        </select></div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><span class="name">식자재 · 부자재</span><span class="hint">음료 부재료·시럽·식자재</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="cogs.ingredients" id="f-cogs-ingredients" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub"><span class="pv" data-net="cogs.ingredients"></span>
+        <select class="vatsel incl" data-vat="cogs.ingredientsVat" aria-label="식자재·부자재 부가세 처리">
+          <option value="incl">부가세 포함</option><option value="excl">부가세 별도</option><option value="none">매입세액 없음</option>
+        </select></div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><span class="name">포장재 · 소모품</span><span class="hint">컵·뚜껑·빨대·테이크아웃 용품</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="cogs.packaging" id="f-cogs-packaging" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub"><span class="pv" data-net="cogs.packaging"></span>
+        <select class="vatsel incl" data-vat="cogs.packagingVat" aria-label="포장재·소모품 부가세 처리">
+          <option value="incl">부가세 포함</option><option value="excl">부가세 별도</option><option value="none">매입세액 없음</option>
+        </select></div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><span class="name">온라인 구매</span><span class="hint">스마트스토어·오픈마켓 등 온라인 사입</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="cogs.online" id="f-cogs-online" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub"><span class="pv" data-net="cogs.online"></span>
+        <select class="vatsel incl" data-vat="cogs.onlineVat" aria-label="온라인 구매 부가세 처리">
+          <option value="incl">부가세 포함</option><option value="excl">부가세 별도</option><option value="none">매입세액 없음</option>
+        </select></div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><span class="name">기타 재료 · 사입</span><span class="hint">마트·도매·기타 사입</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="cogs.other" id="f-cogs-other" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub"><span class="pv" data-net="cogs.other"></span>
+        <select class="vatsel incl" data-vat="cogs.otherVat" aria-label="기타 재료·사입 부가세 처리">
+          <option value="incl">부가세 포함</option><option value="excl">부가세 별도</option><option value="none">매입세액 없음</option>
+        </select></div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><span class="name">카드 · 간편결제 수수료</span><span class="hint">(카드·페이 + 지역화폐) × 요율, 또는 직접 입력</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="cogs.cardAmount" id="f-cogs-cardfee" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub">
+        <span class="seg" data-seg="cogs.cardMode">
+          <button type="button" data-val="auto" aria-pressed="true">매출×%</button>
+          <button type="button" data-val="manual" aria-pressed="false">직접입력</button>
+        </span>
+        <span class="vat" style="padding:3px 7px">요율 <input class="mini" inputmode="decimal" data-num="cogs.cardRate" value="1.5" style="width:46px"> %</span>
+        <span class="pv" data-net="cogs.cardFee"></span>
+        <select class="vatsel incl" data-vat="cogs.cardVat" aria-label="카드 수수료 부가세 처리">
+          <option value="incl">부가세 포함</option><option value="excl">부가세 별도</option><option value="none">매입세액 없음</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><span class="name">배달앱 수수료 · 배달비</span><span class="hint">배달매출 × 요율(중개·배달 포함), 또는 직접 입력</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="cogs.delAmount" id="f-cogs-delfee" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub">
+        <span class="seg" data-seg="cogs.delMode">
+          <button type="button" data-val="auto" aria-pressed="true">매출×%</button>
+          <button type="button" data-val="manual" aria-pressed="false">직접입력</button>
+        </span>
+        <span class="vat" style="padding:3px 7px">요율 <input class="mini" inputmode="decimal" data-num="cogs.delRate" value="12"> %</span>
+        <span class="pv" data-net="cogs.delFee"></span>
+        <select class="vatsel incl" data-vat="cogs.delVat" aria-label="배달 수수료 부가세 처리">
+          <option value="incl">부가세 포함</option><option value="excl">부가세 별도</option><option value="none">매입세액 없음</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="total"><span class="t">변동비 합계</span><span class="n" id="cogsTotal">0원</span></div>
+    <div class="sub" style="margin-top:6px" id="cogsNote"></div>
+  </section>
+
+  <!-- 3) 고정비 -->
+  <section class="card" id="secFixed">
+    <h2><span class="num">3</span>고정비 <span class="tail">매달 비슷하게 나가는 비용</span></h2>
+
+    <div class="row">
+      <div class="lbl"><span class="name">임대료 (월세)</span><span class="hint">계약서상 공급가액 그대로</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="fixed.rent" id="f-fixed-rent" placeholder="월세 입력"><span class="unit">원</span></div>
+      <div class="sub"><span class="pv" data-net="fixed.rent"></span>
+        <select class="vatsel excl" data-vat="fixed.rentVat" aria-label="임대료 부가세 처리">
+          <option value="excl">부가세 별도</option><option value="incl">부가세 포함</option><option value="none">매입세액 없음</option>
+        </select></div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><span class="name">관리비</span><span class="hint">관리비 고지서 총액 (전기·수도 포함 시 합계)</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="fixed.mgmt" id="f-fixed-mgmt" placeholder="고지서 총액"><span class="unit">원</span></div>
+      <div class="sub"><span class="pv" data-net="fixed.mgmt"></span>
+        <select class="vatsel incl" data-vat="fixed.mgmtVat" aria-label="관리비 부가세 처리">
+          <option value="incl">부가세 포함</option><option value="excl">부가세 별도</option><option value="none">매입세액 없음</option>
+        </select></div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><span class="name">인건비</span><span class="hint">직원·알바 급여 + 사업주 4대보험 부담분</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="fixed.labor" id="f-fixed-labor" placeholder="급여 합계"><span class="unit">원</span></div>
+      <div class="sub"><span class="pv" data-net="fixed.labor"></span>
+        <span class="vat exempt">부가세 면세</span></div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><span class="name">인터넷</span><span class="hint">매장 인터넷 회선 (부가세 별도 청구)</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="fixed.internet" id="f-fixed-internet" placeholder="회선 요금"><span class="unit">원</span></div>
+      <div class="sub"><span class="pv" data-net="fixed.internet"></span>
+        <select class="vatsel excl" data-vat="fixed.internetVat" aria-label="인터넷 부가세 처리">
+          <option value="excl">부가세 별도</option><option value="incl">부가세 포함</option><option value="none">매입세액 없음</option>
+        </select></div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><span class="name">포스 프로그램 사용료</span><span class="hint">POS 월 사용료 (부가세 별도)</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="fixed.pos" id="f-fixed-pos" placeholder="월 사용료"><span class="unit">원</span></div>
+      <div class="sub"><span class="pv" data-net="fixed.pos"></span>
+        <select class="vatsel excl" data-vat="fixed.posVat" aria-label="포스 사용료 부가세 처리">
+          <option value="excl">부가세 별도</option><option value="incl">부가세 포함</option><option value="none">매입세액 없음</option>
+        </select></div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><span class="name">포스기 할부금</span><span class="hint">포스 단말기 할부 (사용료와 별도 · 부가세 별도)</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="fixed.posInst" id="f-fixed-posinst" placeholder="월 할부금"><span class="unit">원</span></div>
+      <div class="sub"><span class="pv" data-net="fixed.posInst"></span>
+        <select class="vatsel excl" data-vat="fixed.posInstVat" aria-label="포스기 할부금 부가세 처리">
+          <option value="excl">부가세 별도</option><option value="incl">부가세 포함</option><option value="none">매입세액 없음</option>
+        </select></div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><span class="name">배달대행 월비</span><span class="hint">배달대행사 월 고정 이용료 (건당 수수료는 위 변동비)</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="fixed.rider" id="f-fixed-rider" placeholder="월 이용료"><span class="unit">원</span></div>
+      <div class="sub"><span class="pv" data-net="fixed.rider"></span>
+        <select class="vatsel excl" data-vat="fixed.riderVat" aria-label="배달대행 월비 부가세 처리">
+          <option value="excl">부가세 별도</option><option value="incl">부가세 포함</option><option value="none">매입세액 없음</option>
+        </select></div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><span class="name">세무 기장료</span><span class="hint">세무사·기장 사무소 월 보수 (부가세 별도)</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="fixed.tax" id="f-fixed-tax" placeholder="월 보수"><span class="unit">원</span></div>
+      <div class="sub"><span class="pv" data-net="fixed.tax"></span>
+        <select class="vatsel excl" data-vat="fixed.taxVat" aria-label="세무 기장료 부가세 처리">
+          <option value="excl">부가세 별도</option><option value="incl">부가세 포함</option><option value="none">매입세액 없음</option>
+        </select></div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><span class="name">가맹 로열티 · 광고분담금</span><span class="hint">정액 또는 총매출 % 중에서 골라 입력</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="fixed.royAmount" id="f-fixed-roy" placeholder="정액 입력"><span class="unit">원</span></div>
+      <div class="sub">
+        <span class="seg" data-seg="fixed.royMode">
+          <button type="button" data-val="fixed" aria-pressed="true">정액</button>
+          <button type="button" data-val="percent" aria-pressed="false">총매출×%</button>
+        </span>
+        <span class="vat" style="padding:3px 7px">요율 <input class="mini" inputmode="decimal" data-num="fixed.royRate" value="0" style="width:46px"> %</span>
+        <span class="pv" data-net="fixed.royFee"></span>
+        <select class="vatsel excl" data-vat="fixed.royVat" aria-label="로열티 부가세 처리">
+          <option value="excl">부가세 별도</option><option value="incl">부가세 포함</option><option value="none">매입세액 없음</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><span class="name">기타 고정비</span><span class="hint">정수기·제빙기 렌탈·보험·수선·구독료 등</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="fixed.etc" id="f-fixed-etc" placeholder="기타 비용"><span class="unit">원</span></div>
+      <div class="sub"><span class="pv" data-net="fixed.etc"></span>
+        <select class="vatsel excl" data-vat="fixed.etcVat" aria-label="기타 고정비 부가세 처리">
+          <option value="excl">부가세 별도</option><option value="incl">부가세 포함</option><option value="none">매입세액 없음</option>
+        </select></div>
+    </div>
+
+    <div class="total"><span class="t">고정비 합계</span><span class="n" id="fixedTotal">0원</span></div>
+    <div class="sub" style="margin-top:4px">모든 항목이 빈칸(0원)으로 시작해요 · 부가세 처리는 항목마다 따로 고를 수 있고, 인건비는 면세(매입세액 없음)로 계산돼요</div>
+    <div class="sub" style="margin-top:6px" id="fixedNote"></div>
+  </section>
+
+  <section class="card no-print" id="secVat">
+    <h2>부가세 처리 방식 <span class="tail">일반과세자 기준</span></h2>
+    <div class="sub" style="margin:0 0 10px">
+      <span style="font-size:11.5px;color:var(--muted)">매출 입력 기준</span>
+      <span class="seg" data-seg="vatMode" id="vatModeSeg">
+        <button type="button" data-val="included" aria-pressed="true">부가세 포함</button>
+        <button type="button" data-val="excluded" aria-pressed="false">공급가액(제외)</button>
+      </span>
+    </div>
+    <div class="note">
+      <b>매출</b>은 결제·정산받은 금액을 <b>부가세 포함</b>으로 그대로 넣으면 1/11을 매출세액으로 자동 분리해요. 공급가액으로 받은 자료면 <b>공급가액</b>으로 바꿔 주세요.<br>
+      <b>비용</b>은 항목마다 부가세 처리를 따로 고릅니다 — 계산기가 임의로 1/11을 떼지 않아요.<br>
+      <ul>
+        <li><b>부가세 별도</b> — 입력값이 공급가액. 부가세 10%를 더해 매입세액으로 잡고, 손익에는 입력값 그대로 반영</li>
+        <li><b>부가세 포함</b> — 입력값이 청구 총액. 1/11을 매입세액으로 분리 (예: 관리비 고지서 총액)</li>
+        <li><b>매입세액 없음</b> — 면세이거나 세금계산서를 못 받은 경우. 입력값 그대로 비용</li>
+        <li>예상 부가세 = 매출세액 − 매입세액 (참고치, 신고서와 다를 수 있어요)</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>손익 요약 <span class="tail">인쇄·PDF에 그대로 나가요</span></h2>
+    <div class="printonly" id="printHead" style="font-size:11pt;margin-bottom:6pt"></div>
+    <table id="printTable"></table>
+    <div class="no-print" style="margin-top:10px">
+      <div class="insights" id="summaryLines"></div>
+    </div>
+  </section>
+
+  <footer class="no-print">
+    입력한 값은 이 브라우저에만 저장돼요 (서버 전송 없음). 아이폰은 사파리 <b>공유 → 홈 화면에 추가</b>로 앱처럼 열 수 있어요.<br>
+    카페 월간 손익계산서 · 일반과세자 기준 참고용 계산기
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================================
+   카페 · 월간 손익계산서 (블랙 테마 · 빈칸 템플릿)
+   단일 파일 / 외부 라이브러리 없음 / 오프라인 동작
+   ========================================================================= */
+'use strict';
+
+/* === CORE:START ===  (계산 코어 — DOM 미사용, 테스트에서 그대로 실행) */
+var VAT_RATE = 0.1;
+
+function pnlNum(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  if (v === null || v === undefined) return 0;
+  var n = parseFloat(String(v).replace(/[^0-9.\-]/g, ''));
+  return isFinite(n) ? n : 0;
+}
+
+/* 항목별 부가세 처리: 'excl' = 입력값이 공급가액(부가세 별도)
+                      'incl' = 입력값에 부가세 포함
+                      'none' = 매입세액 없음(면세·계산서 없음) */
+function pnlVatMode(v) {
+  if (v === 'incl' || v === 'excl' || v === 'none') return v;
+  if (v === true) return 'incl';
+  return 'excl';
+}
+
+function pnlSplit(amount, vatMode) {
+  var a = Math.max(0, pnlNum(amount));
+  var m = pnlVatMode(vatMode);
+  if (m === 'none') return { amount: a, net: a, vat: 0 };
+  if (m === 'incl') { var net = a / (1 + VAT_RATE); return { amount: a, net: net, vat: a - net }; }
+  return { amount: a, net: a, vat: a * VAT_RATE };
+}
+
+/* 재료비 5개 항목: 원두·부자재 · 식자재·부자재 · 포장재·소모품 · 온라인 구매 · 기타 재료·사입 */
+var MATERIAL_KEYS = ['beans', 'ingredients', 'packaging', 'online', 'other'];
+function pnlMaterialLines(C) {
+  return {
+    beans: pnlSplit(C.beans, C.beansVat),
+    ingredients: pnlSplit(C.ingredients, C.ingredientsVat),
+    packaging: pnlSplit(C.packaging, C.packagingVat),
+    online: pnlSplit(C.online, C.onlineVat),
+    other: pnlSplit(C.other, C.otherVat)
+  };
+}
+
+function computePnl(s) {
+  s = s || {};
+  var R = s.rev || {}, C = s.cogs || {}, F = s.fixed || {}, O = s.opts || {};
+  var mode = (s.vatMode === 'excluded') ? 'excluded' : 'included';
+  var inc = mode === 'included';
+
+  /* ---------- 1) 매출 (입력 기준은 전역 설정) ---------- */
+  var revIn = {
+    card: Math.max(0, pnlNum(R.card)),
+    localCurrency: Math.max(0, pnlNum(R.localCurrency)),
+    cash: Math.max(0, pnlNum(R.cash)),
+    delivery: Math.max(0, pnlNum(R.delivery))
+  };
+  var revSum = revIn.card + revIn.localCurrency + revIn.cash + revIn.delivery;
+  var revGross = inc ? revSum : revSum * (1 + VAT_RATE);
+  var revNet = revGross / (1 + VAT_RATE);
+  var revVat = revGross - revNet;
+  var revNetBy = {
+    card: inc ? revIn.card / (1 + VAT_RATE) : revIn.card,
+    localCurrency: inc ? revIn.localCurrency / (1 + VAT_RATE) : revIn.localCurrency,
+    cash: inc ? revIn.cash / (1 + VAT_RATE) : revIn.cash,
+    delivery: inc ? revIn.delivery / (1 + VAT_RATE) : revIn.delivery
+  };
+  var shareBy = {
+    card: revSum > 0 ? revIn.card / revSum * 100 : 0,
+    localCurrency: revSum > 0 ? revIn.localCurrency / revSum * 100 : 0,
+    cash: revSum > 0 ? revIn.cash / revSum * 100 : 0,
+    delivery: revSum > 0 ? revIn.delivery / revSum * 100 : 0
+  };
+
+  /* ---------- 2) 변동비 ---------- */
+  var cardRevBase = revIn.card + revIn.localCurrency;                   /* 지역화폐도 카드결제분 → 수수료 대상 */
+  var cardBase = inc ? cardRevBase : cardRevBase * (1 + VAT_RATE);      /* 수수료는 결제 총액 기준 */
+  var delBase = inc ? revIn.delivery : revIn.delivery * (1 + VAT_RATE);
+  var royBase = revGross;                                               /* % 로열티는 총매출 기준 */
+  var cardRate = Math.max(0, pnlNum(C.cardRate));
+  var delRate = Math.max(0, pnlNum(C.delRate));
+  var royRate = Math.max(0, pnlNum(F.royRate));
+
+  var cardFeeAmt = (C.cardMode === 'manual') ? Math.max(0, pnlNum(C.cardAmount)) : cardBase * cardRate / 100;
+  var delFeeAmt = (C.delMode === 'manual') ? Math.max(0, pnlNum(C.delAmount)) : delBase * delRate / 100;
+  var royAmt = (F.royMode === 'percent') ? royBase * royRate / 100 : Math.max(0, pnlNum(F.royAmount));
+
+  var M = pnlMaterialLines(C);
+  var L = {
+    beans: M.beans,
+    ingredients: M.ingredients,
+    packaging: M.packaging,
+    online: M.online,
+    other: M.other,
+    cardFee: pnlSplit(cardFeeAmt, C.cardVat),
+    delFee: pnlSplit(delFeeAmt, C.delVat),
+    rent: pnlSplit(F.rent, F.rentVat),
+    mgmt: pnlSplit(F.mgmt, F.mgmtVat),
+    labor: pnlSplit(F.labor, 'none'),
+    internet: pnlSplit(F.internet, F.internetVat),
+    pos: pnlSplit(F.pos, F.posVat),
+    posInst: pnlSplit(F.posInst, F.posInstVat),
+    rider: pnlSplit(F.rider, F.riderVat),
+    tax: pnlSplit(F.tax, F.taxVat),
+    royalty: pnlSplit(royAmt, F.royVat),
+    etc: pnlSplit(F.etc, F.etcVat)
+  };
+
+  var materialsNet = L.beans.net + L.ingredients.net + L.packaging.net + L.online.net + L.other.net;
+  var cogsNet = materialsNet;                                  /* 매출원가 (재료비 합계) */
+  var feeNet = L.cardFee.net + L.delFee.net;                   /* 카드·배달 수수료 */
+  var varNet = cogsNet + feeNet;
+  var rentRoyNet = L.rent.net + L.mgmt.net + L.royalty.net;    /* 임차·관리·로열티 */
+  var otherFixedNet = L.internet.net + L.pos.net + L.posInst.net + L.rider.net + L.tax.net + L.etc.net;
+  var fixedNet = rentRoyNet + L.labor.net + otherFixedNet;
+  var costNet = varNet + fixedNet;
+
+  var opProfit = revNet - costNet;
+  var grossProfit = revNet - cogsNet;
+
+  var inputVat = L.beans.vat + L.ingredients.vat + L.packaging.vat + L.online.vat + L.other.vat
+    + L.cardFee.vat + L.delFee.vat
+    + L.rent.vat + L.mgmt.vat + L.internet.vat + L.pos.vat + L.posInst.vat + L.rider.vat + L.tax.vat + L.royalty.vat + L.etc.vat;
+  var vatDue = revVat - inputVat;
+
+  /* ---------- 3) 비율 ---------- */
+  var pct = function (v) { return revNet > 0 ? v / revNet * 100 : 0; };
+  var ratios = {
+    material: pct(cogsNet),
+    labor: pct(L.labor.net),
+    rentRoy: pct(rentRoyNet),
+    fee: pct(feeNet),
+    other: pct(otherFixedNet),
+    totalCost: pct(costNet),
+    opMargin: pct(opProfit),
+    grossMargin: pct(grossProfit)
+  };
+
+  /* ---------- 4) 손익분기점 ---------- */
+  var days = Math.max(1, Math.round(pnlNum(O.days) || 30));
+  var cupPrice = Math.max(1, pnlNum(O.americano) || 2000);
+  var contribution = revNet - varNet;
+  var cmRatio = revNet > 0 ? contribution / revNet : 0;
+  var canBep = cmRatio > 0;
+  var bepNet = canBep ? fixedNet / cmRatio : null;
+  var bepGross = (bepNet === null) ? null : bepNet * (1 + VAT_RATE);
+  var bepDailyGross = (bepGross === null) ? null : bepGross / days;
+  var bepCupsMonth = (bepGross === null) ? null : bepGross / cupPrice;
+  var bepCupsDay = (bepCupsMonth === null) ? null : bepCupsMonth / days;
+  var gapNet = (bepNet === null) ? null : revNet - bepNet;
+  var gapGross = (gapNet === null) ? null : gapNet * (1 + VAT_RATE);
+  var safetyRate = (gapNet === null || revNet <= 0) ? null : gapNet / revNet * 100;
+
+  return {
+    mode: mode,
+    rev: {
+      in: revIn, sum: revSum, gross: revGross, net: revNet, vat: revVat,
+      netBy: revNetBy, shareBy: shareBy
+    },
+    lines: L,
+    totals: {
+      cogsNet: cogsNet, materialsNet: materialsNet,
+      materialGross: L.beans.amount + L.ingredients.amount + L.packaging.amount + L.online.amount + L.other.amount,
+      feeNet: feeNet, varNet: varNet,
+      rentRoyNet: rentRoyNet, otherFixedNet: otherFixedNet, fixedNet: fixedNet,
+      costNet: costNet, grossProfit: grossProfit, opProfit: opProfit,
+      inputVat: inputVat, vatDue: vatDue, revVat: revVat,
+      varGross: L.beans.amount + L.ingredients.amount + L.packaging.amount + L.online.amount + L.other.amount
+        + L.cardFee.amount + L.delFee.amount,
+      fixedGross: L.rent.amount + L.mgmt.amount + L.labor.amount + L.internet.amount
+        + L.pos.amount + L.posInst.amount + L.rider.amount + L.tax.amount + L.royalty.amount + L.etc.amount
+    },
+    ratios: ratios,
+    bep: {
+      days: days, cupPrice: cupPrice, cmRatio: cmRatio, contribution: contribution,
+      canCalculate: canBep, net: bepNet, gross: bepGross,
+      dailyGross: bepDailyGross, cupsMonth: bepCupsMonth, cupsDay: bepCupsDay,
+      gapNet: gapNet, gapGross: gapGross, safetyRate: safetyRate,
+      reached: (bepNet !== null) ? (revNet >= bepNet) : (revNet > 0)
+    }
+  };
+}
+/* === CORE:END === */
+
+
+/* =========================================================================
+   기본값 · 저장 · UI
+   ========================================================================= */
+var LS_BOOKS = 'cafe-pnl-dark:v1:books';
+var LS_MONTH = 'cafe-pnl-dark:v1:month';
+var LS_SAVED = 'cafe-pnl-dark:v1:saved';
+
+/* 모든 금액은 빈칸(0원)에서 시작한다. 요율·옵션만 일반적인 참고값을 둔다. */
+function defaultState() {
+  return {
+    vatMode: 'included',
+    rev: { card: 0, localCurrency: 0, cash: 0, delivery: 0 },
+    cogs: {
+      beans: 0, beansVat: 'incl',                 /* 원두·부자재 */
+      ingredients: 0, ingredientsVat: 'incl',     /* 식자재·부자재 */
+      packaging: 0, packagingVat: 'incl',         /* 포장재·소모품 */
+      online: 0, onlineVat: 'incl',               /* 온라인 구매 */
+      other: 0, otherVat: 'incl',                 /* 기타 재료·사입 */
+      cardMode: 'auto', cardRate: 1.5, cardAmount: 0, cardVat: 'incl',
+      delMode: 'auto', delRate: 12, delAmount: 0, delVat: 'incl'
+    },
+    fixed: {
+      rent: 0, rentVat: 'excl',
+      mgmt: 0, mgmtVat: 'incl',
+      labor: 0,
+      internet: 0, internetVat: 'excl',
+      pos: 0, posVat: 'excl',
+      posInst: 0, posInstVat: 'excl',
+      rider: 0, riderVat: 'excl',
+      tax: 0, taxVat: 'excl',
+      royMode: 'fixed', royRate: 0, royAmount: 0, royVat: 'excl',
+      etc: 0, etcVat: 'excl'
+    },
+    opts: { americano: 2000, days: 30 }
+  };
+}
+
+/* ---------- helpers ---------- */
+function getP(o, p) {
+  var ks = p.split('.'), t = o;
+  for (var i = 0; i < ks.length; i++) { if (t == null) return undefined; t = t[ks[i]]; }
+  return t;
+}
+function setP(o, p, v) {
+  var ks = p.split('.'), t = o;
+  for (var i = 0; i < ks.length - 1; i++) { if (t[ks[i]] == null || typeof t[ks[i]] !== 'object') t[ks[i]] = {}; t = t[ks[i]]; }
+  t[ks[ks.length - 1]] = v;
+}
+function mergeDef(base, src) {
+  if (!src || typeof src !== 'object') return base;
+  var out = {};
+  Object.keys(base).forEach(function (k) { out[k] = base[k]; });
+  Object.keys(src).forEach(function (k) {
+    if (base[k] && typeof base[k] === 'object' && base[k] !== null && src[k] && typeof src[k] === 'object') out[k] = mergeDef(base[k], src[k]);
+    else if (src[k] !== undefined && src[k] !== null) out[k] = src[k];
+  });
+  return out;
+}
+var VAT_PATHS = ['cogs.beansVat', 'cogs.ingredientsVat', 'cogs.packagingVat', 'cogs.onlineVat', 'cogs.otherVat',
+  'cogs.cardVat', 'cogs.delVat',
+  'fixed.rentVat', 'fixed.mgmtVat', 'fixed.internetVat', 'fixed.posVat',
+  'fixed.riderVat', 'fixed.taxVat', 'fixed.posInstVat', 'fixed.royVat', 'fixed.etcVat'];
+
+function normalizeState(src) {
+  var copy = null;
+  if (src && typeof src === 'object') {
+    try { copy = JSON.parse(JSON.stringify(src)); } catch (e) { copy = null; }
+  }
+  var s = mergeDef(defaultState(), copy);
+  VAT_PATHS.forEach(function (p) { setP(s, p, pnlVatMode(getP(s, p))); });
+  if (s.vatMode !== 'excluded') s.vatMode = 'included';
+  if (s.cogs.cardMode !== 'manual') s.cogs.cardMode = 'auto';
+  if (s.cogs.delMode !== 'manual') s.cogs.delMode = 'auto';
+  if (s.fixed.royMode !== 'percent') s.fixed.royMode = 'fixed';
+  return s;
+}
+
+function won(n) {
+  if (n === null || n === undefined || !isFinite(n)) return '—';
+  return Math.round(n).toLocaleString('ko-KR') + '원';
+}
+function wonShort(n) {
+  if (n === null || n === undefined || !isFinite(n)) return '—';
+  var a = Math.abs(n);
+  if (a >= 100000000) return (n / 100000000).toFixed(1) + '억원';
+  return Math.round(n).toLocaleString('ko-KR') + '원';
+}
+function pctText(n) {
+  if (n === null || n === undefined || !isFinite(n)) return '—';
+  return (Math.round(n * 10) / 10).toFixed(1) + '%';
+}
+function numText(n) {
+  if (n === null || n === undefined || !isFinite(n)) return '0';
+  return Math.round(n).toLocaleString('ko-KR');
+}
+function fmtInput(n, isDecimal) {
+  if (n === null || n === undefined || n === '' || !isFinite(Number(n))) return '';
+  if (isDecimal) return (Math.round(Number(n) * 100) / 100).toString();
+  return Math.round(Number(n)).toLocaleString('ko-KR');
+}
+function currentMonth() {
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+function shiftMonth(ym, delta) {
+  var p = ym.split('-');
+  var d = new Date(Number(p[0]), Number(p[1]) - 1 + delta, 1);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+function monthLabel(ym) {
+  if (!ym || ym.length < 7) return ym || '';
+  var p = ym.split('-');
+  return p[0] + '년 ' + Number(p[1]) + '월';
+}
+
+/* ---------- storage ---------- */
+var storageOK = true;
+var books = {};
+var savedAt = {};            /* { '2026-10': ISO시각 } — 월별 마지막 저장 시각 */
+var month = currentMonth();
+var state = defaultState();
+
+function loadAll() {
+  try {
+    var raw = localStorage.getItem(LS_BOOKS);
+    if (raw) {
+      var obj = JSON.parse(raw);
+      if (obj && typeof obj === 'object') books = obj;
+    }
+    var sv = localStorage.getItem(LS_SAVED);
+    if (sv) {
+      var obj2 = JSON.parse(sv);
+      if (obj2 && typeof obj2 === 'object') savedAt = obj2;
+    }
+    var m = localStorage.getItem(LS_MONTH);
+    if (m && /^\d{4}-\d{2}$/.test(m)) month = m;
+  } catch (e) {
+    storageOK = false;
+  }
+  state = normalizeState(books[month]);
+}
+
+var saveTimer = null;
+function persist(immediate) {
+  if (!storageOK) { updateSaved(false); return; }
+  if (saveTimer) clearTimeout(saveTimer);
+  var run = function () {
+    try {
+      var stamp = new Date().toISOString();
+      books[month] = state;
+      savedAt[month] = stamp;
+      localStorage.setItem(LS_BOOKS, JSON.stringify(books));
+      localStorage.setItem(LS_MONTH, month);
+      localStorage.setItem(LS_SAVED, JSON.stringify(savedAt));
+      updateSaved(true, '자동 저장됨 · ' + hhmm(stamp), true);
+    } catch (e) { storageOK = false; updateSaved(false); }
+  };
+  if (immediate) run(); else saveTimer = setTimeout(run, 320);
+}
+
+function hhmm(iso) {
+  if (!iso) return '';
+  var d = new Date(iso);
+  if (!isFinite(d.getTime())) return '';
+  var now = new Date();
+  var sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  var hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  return sameDay ? hm : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm;
+}
+
+/* 월을 바꾸거나 새로 열었을 때 저장 상태 뱃지 갱신 */
+function refreshSaved() {
+  if (!storageOK) { updateSaved(false); return; }
+  var st = hhmm(savedAt[month]);
+  updateSaved(true, st ? '자동 저장됨 · ' + st : (books[month] ? '이 달 저장된 자료 있음' : '입력하면 자동 저장'), false);
+}
+
+var savedResetTimer = null;
+function updateSaved(ok, text, flash) {
+  var box = document.getElementById('savedState');
+  var dot = document.querySelector('#savedState .dot');
+  var txt = document.getElementById('savedText');
+  if (!dot || !txt) return;
+  if (!ok) {
+    dot.classList.add('off');
+    txt.textContent = '저장 안 됨 (비공개 모드)';
+    if (box) box.classList.remove('flash');
+    return;
+  }
+  dot.classList.remove('off');
+  txt.textContent = text || '입력하면 자동 저장';
+  if (box) {
+    if (savedResetTimer) clearTimeout(savedResetTimer);
+    if (flash) {
+      box.classList.add('flash');
+      savedResetTimer = setTimeout(function () { box.classList.remove('flash'); }, 900);
+    } else {
+      box.classList.remove('flash');
+    }
+  }
+}
+
+/* ---------- toast ---------- */
+var toastTimer = null;
+function toast(msg, ms) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove('on'); }, ms || 2300);
+}
+
+/* ---------- inputs ---------- */
+function isDecimalPath(p) { return /Rate$/.test(p); }
+
+function syncInputs(c) {
+  var inputs = document.querySelectorAll('[data-num]');
+  for (var i = 0; i < inputs.length; i++) {
+    var el = inputs[i], p = el.dataset.num;
+    if (document.activeElement === el) continue;
+    var raw = getP(state, p);
+    var blank = !isDecimalPath(p) && (!raw || Number(raw) === 0);
+    el.value = blank ? '' : (fmtInput(raw, isDecimalPath(p)) || '');
+  }
+  /* 자동 계산 항목은 읽기 전용으로 결과 표시 */
+  lockAmount('cogs.cardAmount', state.cogs.cardMode === 'auto', c.lines.cardFee.amount);
+  lockAmount('cogs.delAmount', state.cogs.delMode === 'auto', c.lines.delFee.amount);
+  lockAmount('fixed.royAmount', state.fixed.royMode === 'percent', c.lines.royalty.amount);
+  setEnabled('cogs.cardRate', state.cogs.cardMode !== 'manual');
+  setEnabled('cogs.delRate', state.cogs.delMode !== 'manual');
+  setEnabled('fixed.royRate', state.fixed.royMode === 'percent');
+
+  /* 부가세 처리 select */
+  var sels = document.querySelectorAll('[data-vat]');
+  for (var s = 0; s < sels.length; s++) {
+    var sel = sels[s];
+    var v = pnlVatMode(getP(state, sel.dataset.vat));
+    sel.value = v;
+    sel.className = 'vatsel ' + v;
+  }
+  /* 세그먼트 */
+  var segs = document.querySelectorAll('[data-seg]');
+  for (var k = 0; k < segs.length; k++) {
+    var seg = segs[k], path = seg.dataset.seg, cur = getP(state, path);
+    var btns = seg.querySelectorAll('button');
+    for (var n = 0; n < btns.length; n++) {
+      btns[n].setAttribute('aria-pressed', String(btns[n].dataset.val === cur));
+    }
+  }
+}
+function lockAmount(path, locked, value) {
+  var el = document.querySelector('[data-num="' + path + '"]');
+  if (!el) return;
+  el.disabled = !!locked;
+  el.style.opacity = locked ? '.8' : '';
+  if (locked && document.activeElement !== el) el.value = numText(value);
+}
+function setEnabled(path, on) {
+  var el = document.querySelector('[data-num="' + path + '"]');
+  if (!el) return;
+  el.disabled = !on;
+  el.style.opacity = on ? '' : '.45';
+}
+
+/* 손익반영액 안내문 */
+function netLabel(line, vatMode) {
+  if (!line || line.amount <= 0) return '';
+  if (vatMode === 'none') return '손익 반영 ' + won(line.net) + ' (부가세 없음)';
+  if (vatMode === 'incl') return '손익 반영 ' + won(line.net) + ' · 부가세 ' + won(line.vat) + ' 분리';
+  return '손익 반영 ' + won(line.net) + ' + 부가세 ' + won(line.vat) + ' 별도';
+}
+function syncLabels(c) {
+  var inc = c.mode === 'included';
+  var map = {
+    'rev.card': inc ? '공급가액 ' + won(c.rev.netBy.card) : '부가세 포함 ' + won(c.rev.netBy.card * 1.1),
+    'rev.localCurrency': inc ? '공급가액 ' + won(c.rev.netBy.localCurrency) : '부가세 포함 ' + won(c.rev.netBy.localCurrency * 1.1),
+    'rev.cash': inc ? '공급가액 ' + won(c.rev.netBy.cash) : '부가세 포함 ' + won(c.rev.netBy.cash * 1.1),
+    'rev.delivery': inc ? '공급가액 ' + won(c.rev.netBy.delivery) : '부가세 포함 ' + won(c.rev.netBy.delivery * 1.1),
+    'cogs.beans': netLabel(c.lines.beans, state.cogs.beansVat),
+    'cogs.ingredients': netLabel(c.lines.ingredients, state.cogs.ingredientsVat),
+    'cogs.packaging': netLabel(c.lines.packaging, state.cogs.packagingVat),
+    'cogs.online': netLabel(c.lines.online, state.cogs.onlineVat),
+    'cogs.other': netLabel(c.lines.other, state.cogs.otherVat),
+    'cogs.cardFee': netLabel(c.lines.cardFee, state.cogs.cardVat),
+    'cogs.delFee': netLabel(c.lines.delFee, state.cogs.delVat),
+    'fixed.rent': netLabel(c.lines.rent, state.fixed.rentVat),
+    'fixed.mgmt': netLabel(c.lines.mgmt, state.fixed.mgmtVat),
+    'fixed.labor': netLabel(c.lines.labor, 'none'),
+    'fixed.internet': netLabel(c.lines.internet, state.fixed.internetVat),
+    'fixed.pos': netLabel(c.lines.pos, state.fixed.posVat),
+    'fixed.posInst': netLabel(c.lines.posInst, state.fixed.posInstVat),
+    'fixed.rider': netLabel(c.lines.rider, state.fixed.riderVat),
+    'fixed.tax': netLabel(c.lines.tax, state.fixed.taxVat),
+    'fixed.royFee': netLabel(c.lines.royalty, state.fixed.royVat),
+    'fixed.etc': netLabel(c.lines.etc, state.fixed.etcVat)
+  };
+  var nodes = document.querySelectorAll('[data-net]');
+  for (var i = 0; i < nodes.length; i++) {
+    var p = nodes[i].dataset.net;
+    var txt = map[p] || '';
+    if (p === 'cogs.cardFee' && state.cogs.cardMode !== 'manual') txt = txt.replace('손익 반영', '자동계산 → 손익 반영');
+    if (p === 'cogs.delFee' && state.cogs.delMode !== 'manual') txt = txt.replace('손익 반영', '자동계산 → 손익 반영');
+    if (p === 'fixed.royFee' && state.fixed.royMode === 'percent') txt = txt.replace('손익 반영', '총매출 ' + pctText(state.fixed.royRate) + ' 자동 → 손익 반영');
+    nodes[i].textContent = txt;
+  }
+  var sh = document.querySelectorAll('[data-share]');
+  for (var j = 0; j < sh.length; j++) {
+    var key = sh[j].dataset.share;
+    var v = c.rev.shareBy[key] || 0;
+    sh[j].textContent = (v > 0 && v < 10) ? v.toFixed(1) + '%' : Math.round(v) + '%';
+  }
+}
+
+/* ---------- KPI ---------- */
+function renderKpis(c) {
+  var t = c.totals;
+  document.getElementById('kRev').textContent = wonShort(c.rev.gross);
+  document.getElementById('kRevSub').textContent = '공급가액 ' + wonShort(c.rev.net);
+  document.getElementById('kCost').textContent = wonShort(t.costNet);
+  document.getElementById('kCostSub').textContent = '변동 ' + wonShort(t.varNet) + ' · 고정 ' + wonShort(t.fixedNet);
+  var pEl = document.getElementById('kProfit');
+  pEl.textContent = (t.opProfit < 0 ? '−' : '') + wonShort(Math.abs(t.opProfit));
+  pEl.className = 'v ' + (t.opProfit < 0 ? 'neg' : (t.opProfit > 0 ? 'pos' : ''));
+  var mEl = document.getElementById('kMargin');
+  mEl.textContent = pctText(c.ratios.opMargin);
+  mEl.className = 'v ' + (c.ratios.opMargin < 0 ? 'neg' : (c.ratios.opMargin > 0 ? 'pos' : ''));
+  document.getElementById('kMarginSub').textContent = t.opProfit >= 0 ? '흑자 구간' : '적자 구간';
+  document.getElementById('kGross').textContent = pctText(c.ratios.grossMargin);
+  document.getElementById('kGrossSub').textContent = wonShort(t.grossProfit);
+  var vEl = document.getElementById('kVat');
+  vEl.textContent = wonShort(t.vatDue);
+  vEl.className = 'v ' + (t.vatDue < 0 ? 'pos' : '');
+  document.getElementById('kVatSub').textContent = t.vatDue < 0 ? '환급 예상 참고치' : '납부 예상 참고치';
+
+  document.getElementById('revTotal').textContent = won(c.rev.sum);
+  document.getElementById('revNetNote').textContent =
+    '공급가액 ' + won(c.rev.net) + ' + 매출세액 ' + won(c.rev.vat)
+    + (c.mode === 'included' ? ' (부가세 1/11 자동 분리)' : ' (부가세 별도)');
+  document.getElementById('revModeTail').textContent = c.mode === 'included' ? '매출 · 부가세 포함 입력' : '매출 · 공급가액 입력';
+
+  document.getElementById('cogsTotal').textContent = won(t.varNet);
+  document.getElementById('cogsNote').textContent =
+    '입력 합계 ' + won(t.varGross) + ' · 매출 대비 ' + pctText(c.ratios.material + c.ratios.fee)
+    + ' (원재료 ' + pctText(c.ratios.material) + ')';
+  document.getElementById('fixedTotal').textContent = won(t.fixedNet);
+  document.getElementById('fixedNote').textContent =
+    '입력 합계 ' + won(t.fixedGross) + ' · 매출 대비 ' + pctText(c.ratios.labor + c.ratios.rentRoy + c.ratios.other)
+    + (t.fixedGross !== t.fixedNet ? ' · 부가세 제외 반영' : '');
+}
+
+/* ---------- donut ---------- */
+function renderDonut(c) {
+  var svg = document.getElementById('donut');
+  var profit = c.totals.opProfit;
+  var parts = [
+    { label: '재료비·포장재', value: c.totals.cogsNet, color: '#e2e4e9' },
+    { label: '인건비', value: c.lines.labor.net, color: '#8f98a8' },
+    { label: '임차·관리·로열티', value: c.totals.rentRoyNet, color: '#d9a13f' },
+    { label: '수수료·기타', value: c.totals.feeNet + c.totals.otherFixedNet, color: '#5f7f8f' }
+  ];
+  var negative = profit < 0;
+  var total = negative ? Math.max(0, c.totals.costNet) : Math.max(0, c.rev.net);
+  if (profit > 0) parts.push({ label: '영업이익', value: profit, color: '#34d399' });
+
+  var R = 54, CX = 76, CY = 76, SW = 20, CIRC = 2 * Math.PI * R;
+  var html = '';
+  html += '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="none" stroke="currentColor" stroke-width="' + SW + '" opacity="' + (total > 0 ? '.06' : '.1') + '"></circle>';
+  if (total > 0) {
+    var off = 0;
+    parts.forEach(function (p) {
+      var frac = p.value / total;
+      if (frac <= 0) return;
+      var len = frac * CIRC;
+      var gap = len > 6 ? 1.6 : 0;
+      var dash = Math.max(0.6, len - gap);
+      html += '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="none" stroke="' + p.color + '" stroke-width="' + SW + '"'
+        + ' stroke-dasharray="' + dash.toFixed(2) + ' ' + (CIRC - dash).toFixed(2) + '"'
+        + ' stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 ' + CX + ' ' + CY + ')"></circle>';
+      off += len;
+    });
+  }
+  var mid = negative ? '적자' : '영업이익률';
+  var midVal = negative ? wonShort(Math.abs(profit)) : pctText(c.ratios.opMargin);
+  html += '<text x="' + CX + '" y="' + (CY - 4) + '" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".62">' + mid + '</text>';
+  html += '<text x="' + CX + '" y="' + (CY + 15) + '" text-anchor="middle" font-size="' + (negative ? 12 : 19) + '" font-weight="800" fill="currentColor">' + midVal + '</text>';
+  svg.innerHTML = html;
+
+  var legend = '';
+  parts.forEach(function (p) {
+    var share = total > 0 ? p.value / total * 100 : 0;
+    legend += '<div class="lg"><i style="background:' + p.color + '"></i><span class="nm">' + p.label + '</span>'
+      + '<span class="vl">' + Math.round(share) + '%</span></div>';
+  });
+  document.getElementById('donutLegend').innerHTML = legend;
+  document.getElementById('donutTail').textContent = c.rev.net > 0 ? '매출 ' + wonShort(c.rev.net) + ' 기준' : '';
+  document.getElementById('donutNote').textContent = negative
+    ? '비용이 매출을 넘어 적자예요. 원가·인건비·임차료 중 어디서 새는지 아래 비율을 먼저 보세요.'
+    : '매출 100원 중 어디에 얼마씩 쓰이고 얼마가 남는지 보여줘요 (부가세 제외 기준).';
+}
+
+/* ---------- bars ---------- */
+var BAR_ROWS = [
+  { key: 'material', label: '원재료비율', color: '#e2e4e9', bench: 35 },
+  { key: 'labor', label: '인건비율', color: '#8f98a8', bench: 25 },
+  { key: 'rentRoy', label: '임차·관리·로열티율', color: '#d9a13f', bench: 15 },
+  { key: 'fee', label: '수수료율', color: '#7f93a8', bench: 8 },
+  { key: 'other', label: '기타 고정비율', color: '#5c6675', bench: 6 },
+  { key: 'opMargin', label: '영업이익률', color: '#34d399', bench: 15 }
+];
+function renderBars(c) {
+  var max = 0;
+  BAR_ROWS.forEach(function (r) { max = Math.max(max, c.ratios[r.key] || 0); });
+  var scale = Math.max(50, Math.ceil(Math.max(max, 20) / 10) * 10);
+  var html = '';
+  BAR_ROWS.forEach(function (r) {
+    var v = c.ratios[r.key] || 0;
+    var w = Math.max(0, Math.min(100, v / scale * 100));
+    var bw = Math.max(0, Math.min(100, r.bench / scale * 100));
+    html += '<div class="bar">'
+      + '<div class="bt"><b>' + r.label + '</b><span>' + pctText(v) + '</span></div>'
+      + '<div class="track"><i style="width:' + w.toFixed(1) + '%;background:' + r.color + (v > r.bench ? '' : ';opacity:.55') + '"></i>'
+      + '<span style="position:absolute;left:' + bw.toFixed(1) + '%;top:-2px;bottom:-2px;width:2px;background:currentColor;opacity:.35"></span></div>'
+      + '</div>';
+  });
+  document.getElementById('bars').innerHTML = html;
+}
+
+/* ---------- BEP ---------- */
+function renderBep(c) {
+  var b = c.bep;
+  var el = document.getElementById('bepMonth');
+  el.textContent = b.gross === null ? '계산 불가' : wonShort(b.gross);
+  el.style.fontSize = b.gross === null ? '13px' : '';
+  document.getElementById('bepDay').textContent = b.dailyGross === null ? '—' : wonShort(b.dailyGross);
+  document.getElementById('bepDaySub').textContent = b.days + '일 기준';
+  document.getElementById('bepCup').textContent = b.cupsMonth === null ? '—' : Math.round(b.cupsMonth).toLocaleString('ko-KR') + '잔';
+  document.getElementById('bepCupSub').textContent = b.cupsMonth === null ? '' : '일 ' + Math.round(b.cupsDay).toLocaleString('ko-KR') + '잔 · ' + numText(b.cupPrice) + '원 기준';
+  var gEl = document.getElementById('bepGap');
+  if (b.gapGross === null) {
+    gEl.textContent = '—';
+    gEl.className = 'v';
+    document.getElementById('bepGapSub').textContent = '변동비율이 100%를 넘어요';
+  } else {
+    var pos = b.gapGross >= 0;
+    gEl.textContent = (pos ? '+' : '−') + wonShort(Math.abs(b.gapGross));
+    gEl.className = 'v ' + (pos ? 'pos' : 'neg');
+    document.getElementById('bepGapSub').textContent = pos
+      ? 'BEP보다 ' + pctText(Math.abs(b.safetyRate)) + ' 여유'
+      : 'BEP보다 ' + pctText(Math.abs(b.safetyRate)) + ' 부족';
+  }
+  document.getElementById('bepTail').textContent = b.canCalculate ? '공헌이익률 ' + pctText(b.cmRatio * 100) : '';
+  document.getElementById('cmRatio').textContent = b.canCalculate ? pctText(b.cmRatio * 100) : '—';
+  var cupIn = document.getElementById('optCup');
+  var dayIn = document.getElementById('optDays');
+  if (document.activeElement !== cupIn) cupIn.value = numText(b.cupPrice);
+  if (document.activeElement !== dayIn) dayIn.value = String(b.days);
+}
+
+/* ---------- insights ---------- */
+var TAG = { g: '좋음', w: '보통', b: '주의', n: '정보' };
+function renderInsights(c) {
+  var out = [];
+  function push(lv, text) { out.push({ lv: lv, tag: TAG[lv], text: text }); }
+
+  if (c.rev.net <= 0) {
+    push('n', '매출을 입력하면 원가율·인건비율·손익분기점 진단이 바로 나와요.');
+  } else {
+    var r = c.ratios;
+    if (r.material > 40) push('b', '원재료비율이 ' + pctText(r.material) + '로 높아요. 레시피·발주 단가·로스(폐기)를 점검해 보세요.');
+    else if (r.material > 33) push('w', '원재료비율 ' + pctText(r.material) + '. 카페 평균(30~35%) 근처예요.');
+    else push('g', '원재료비율 ' + pctText(r.material) + '로 안정적이에요.');
+
+    if (r.labor > 32) push('b', '인건비율이 ' + pctText(r.labor) + '로 부담이 커요. 피크타임 인력 배치를 조정해 보세요.');
+    else if (r.labor > 25) push('w', '인건비율 ' + pctText(r.labor) + '. 매출 변동에 따라 조금만 더 관리하면 좋아요.');
+    else if (c.lines.labor.net > 0) push('g', '인건비율 ' + pctText(r.labor) + '로 효율적이에요.');
+
+    if (r.rentRoy > 15) push('b', '임차·관리·로열티 비율이 ' + pctText(r.rentRoy) + '로 높아요 (월 ' + wonShort(c.totals.rentRoyNet) + ').');
+    else if (r.rentRoy > 10) push('w', '임차·관리·로열티 비율 ' + pctText(r.rentRoy) + '. 10% 이내를 목표로 보세요.');
+
+    if (r.fee > 10) push('w', '카드·배달 수수료가 ' + pctText(r.fee) + '예요. 배달 비중이 높다면 앱별 요율을 비교해 보세요.');
+    if (c.totals.inputVat <= 0) push('n', '매입세액이 0이에요. 비용 항목의 부가세 처리를 확인해 보세요.');
+
+    if (r.opMargin < 0) push('b', '이번 달은 영업손실 ' + wonShort(Math.abs(c.totals.opProfit)) + '예요. 변동비부터 줄여야 회복이 빨라요.');
+    else if (r.opMargin >= 15) push('g', '영업이익률 ' + pctText(r.opMargin) + '. 카페 기준으로 아주 좋은 편이에요.');
+    else if (r.opMargin >= 7) push('w', '영업이익률 ' + pctText(r.opMargin) + '. 안정권이지만 15%까지 여지가 있어요.');
+    else push('w', '영업이익률 ' + pctText(r.opMargin) + '. 조금만 비용이 늘어도 적자로 돌아설 수 있어요.');
+
+    if (c.bep.gapGross !== null) {
+      if (c.bep.gapGross >= 0) push('g', '손익분기점보다 ' + wonShort(c.bep.gapGross) + ' 위에서 영업 중이에요 (여유율 ' + pctText(c.bep.safetyRate) + ').');
+      else push('b', '손익분기점까지 ' + wonShort(Math.abs(c.bep.gapGross)) + ' 부족해요. 하루 ' + wonShort(Math.abs(c.bep.gapGross) / c.bep.days) + '씩 더 팔면 본전이에요.');
+    } else {
+      push('b', '변동비가 매출을 넘어 손익분기점을 계산할 수 없어요. 변동비 항목을 먼저 확인해 주세요.');
+    }
+  }
+  document.getElementById('insights').innerHTML = out.map(function (x) {
+    return '<div class="ins ' + x.lv + '"><span class="tag">' + x.tag + '</span><span>' + x.text + '</span></div>';
+  }).join('');
+
+  var sum = '';
+  sum += '<div class="ins n"><span class="tag">요약</span><span>매출 ' + wonShort(c.rev.gross) + ' · 비용 ' + wonShort(c.totals.costNet)
+    + ' · 영업이익 <b>' + wonShort(c.totals.opProfit) + '</b> (' + pctText(c.ratios.opMargin) + ')</span></div>';
+  sum += '<div class="ins n"><span class="tag">BEP</span><span>' + (c.bep.gross === null ? '계산 불가' : '월 ' + wonShort(c.bep.gross) + ' · 일 ' + wonShort(c.bep.dailyGross) + ' · 아메리카노 ' + Math.round(c.bep.cupsDay) + '잔/일') + '</span></div>';
+  sum += '<div class="ins n"><span class="tag">부가세</span><span>매출세액 ' + wonShort(c.totals.revVat) + ' − 매입세액 ' + wonShort(c.totals.inputVat) + ' = <b>' + wonShort(c.totals.vatDue) + '</b> (참고치)</span></div>';
+  document.getElementById('summaryLines').innerHTML = sum;
+}
+
+/* ---------- print table ---------- */
+function renderTable(c) {
+  var inc = c.mode === 'included';
+  document.getElementById('printHead').innerHTML =
+    '<b>내 카페</b> · ' + monthLabel(month) + ' 손익계산서'
+    + '<div style="font-size:9pt;margin-top:2pt">금액 단위: 원 · '
+    + (inc ? '매출은 부가세 포함 입력, 손익은 부가세 제외' : '매출은 공급가액 기준') + ' · 출력일 '
+    + new Date().toLocaleDateString('ko-KR') + '</div>';
+
+  var rows = [];
+  function grp(t) { rows.push('<tr class="grp"><td colspan="2">' + t + '</td></tr>'); }
+  function line(a, b) { rows.push('<tr><td>' + a + '</td><td>' + b + '</td></tr>'); }
+
+  grp('1) 매출');
+  line('매장 카드·간편결제', numText(c.rev.in.card));
+  line('지역화폐', numText(c.rev.in.localCurrency));
+  line('매장 현금', numText(c.rev.in.cash));
+  line('배달앱', numText(c.rev.in.delivery));
+  line('<b>매출 합계 (' + (inc ? '부가세 포함' : '공급가액') + ')</b>', '<b>' + numText(c.rev.sum) + '</b>');
+  line('공급가액 / 매출세액', numText(c.rev.net) + ' / ' + numText(c.rev.vat));
+
+  grp('2) 매출원가 · 변동비');
+  line('원두·부자재', numText(c.lines.beans.net));
+  line('식자재·부자재', numText(c.lines.ingredients.net));
+  line('포장재·소모품', numText(c.lines.packaging.net));
+  line('온라인 구매', numText(c.lines.online.net));
+  line('기타 재료·사입', numText(c.lines.other.net));
+  line('재료비 합계', '<b>' + numText(c.totals.materialsNet) + '</b>');
+  line('카드·간편결제 수수료', numText(c.lines.cardFee.net));
+  line('배달앱 수수료·배달비', numText(c.lines.delFee.net));
+  line('<b>변동비 합계</b>', '<b>' + numText(c.totals.varNet) + '</b>');
+
+  grp('3) 고정비');
+  line('임대료', numText(c.lines.rent.net));
+  line('관리비', numText(c.lines.mgmt.net));
+  line('인건비', numText(c.lines.labor.net));
+  line('인터넷', numText(c.lines.internet.net));
+  line('포스 프로그램 사용료', numText(c.lines.pos.net));
+  line('포스기 할부금', numText(c.lines.posInst.net));
+  line('배달대행 월비', numText(c.lines.rider.net));
+  line('세무 기장료', numText(c.lines.tax.net));
+  line('가맹 로열티', numText(c.lines.royalty.net));
+  line('기타 고정비', numText(c.lines.etc.net));
+  line('<b>고정비 합계</b>', '<b>' + numText(c.totals.fixedNet) + '</b>');
+
+  grp('4) 손익');
+  line('매출총이익', numText(c.totals.grossProfit) + ' (' + pctText(c.ratios.grossMargin) + ')');
+  line('총비용', numText(c.totals.costNet));
+  line('<b>영업이익</b>', '<b>' + numText(c.totals.opProfit) + ' (' + pctText(c.ratios.opMargin) + ')</b>');
+  line('예상 부가세 (매출세액−매입세액)', numText(c.totals.vatDue) + ' (참고)');
+
+  grp('5) 손익분기점');
+  line('월 BEP 매출 (부가세 포함)', c.bep.gross === null ? '계산 불가' : numText(c.bep.gross));
+  line('일 BEP 매출 (' + c.bep.days + '일)', c.bep.dailyGross === null ? '—' : numText(c.bep.dailyGross));
+  line('아메리카노 환산', c.bep.cupsMonth === null ? '—' : Math.round(c.bep.cupsMonth) + '잔/월 · ' + Math.round(c.bep.cupsDay) + '잔/일');
+
+  document.getElementById('printTable').innerHTML =
+    '<thead><tr><th>항목</th><th>금액</th></tr></thead><tbody>' + rows.join('') + '</tbody>';
+}
+
+/* ---------- master ---------- */
+function render() {
+  var c = computePnl(state);
+  syncInputs(c);
+  syncLabels(c);
+  renderKpis(c);
+  renderDonut(c);
+  renderBars(c);
+  renderBep(c);
+  renderInsights(c);
+  renderTable(c);
+  window.__pnlLast = c;
+}
+
+/* =========================================================================
+   EVENTS
+   ========================================================================= */
+function bind() {
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (!el || !el.dataset || !el.dataset.num) return;
+    var path = el.dataset.num;
+    var decimal = isDecimalPath(path);
+    var caret = el.selectionStart;
+    var valStr = String(el.value);
+    var before = valStr.slice(0, caret == null ? valStr.length : caret);
+    var digitsBefore = (before.match(decimal ? /[0-9.]/g : /[0-9]/g) || []).length;
+
+    var raw = valStr.replace(decimal ? /[^0-9.]/g : /[^0-9]/g, '');
+    if (decimal) {
+      raw = raw.replace(/^\./, '0.').replace(/(\..*)\./g, '$1');
+      var m = raw.match(/^(\d{0,7})(?:\.(\d{0,2}))?/);
+      raw = m ? (m[1] + (m[2] !== undefined ? '.' + m[2] : '')) : '';
+    } else {
+      raw = raw.replace(/^0+(?=\d)/, '').slice(0, 12);
+    }
+    var shown = decimal ? raw : (raw ? Number(raw).toLocaleString('ko-KR') : '');
+    el.value = shown;
+    try {
+      var count = 0, idx = 0;
+      for (; idx < shown.length; idx++) {
+        if (/[0-9.]/.test(shown[idx])) { count++; if (count >= digitsBefore) { idx++; break; } }
+      }
+      el.setSelectionRange(idx, idx);
+    } catch (err) { /* 미지원 브라우저 무시 */ }
+
+    setP(state, path, decimal ? (raw === '' ? 0 : Number(raw)) : (raw ? Number(raw) : 0));
+    persist();
+    render();
+  });
+
+  document.addEventListener('change', function (e) {
+    var el = e.target;
+    if (!el || !el.dataset) return;
+    if (el.dataset.vat) {
+      setP(state, el.dataset.vat, pnlVatMode(el.value));
+      persist();
+      render();
+    }
+  });
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-seg] button') : null;
+    if (!btn) return;
+    var seg = btn.closest('[data-seg]');
+    var path = seg.dataset.seg;
+    var val = btn.dataset.val;
+    if (path === 'vatMode') {
+      state.vatMode = val === 'excluded' ? 'excluded' : 'included';
+      toast(val === 'excluded' ? '매출을 공급가액 기준으로 바꿨어요' : '매출을 부가세 포함 기준으로 바꿨어요');
+    } else {
+      /* 직접 입력으로 바꿀 때는 자동 계산값을 그대로 채워 둔다 */
+      if (val === 'manual') {
+        var cur = computePnl(state);
+        if (path === 'cogs.cardMode') state.cogs.cardAmount = Math.round(cur.lines.cardFee.amount);
+        if (path === 'cogs.delMode') state.cogs.delAmount = Math.round(cur.lines.delFee.amount);
+      }
+      setP(state, path, val);
+    }
+    persist();
+    render();
+  });
+
+  var mi = document.getElementById('monthInput');
+  mi.addEventListener('change', function () {
+    var v = mi.value;
+    if (!/^\d{4}-\d{2}$/.test(v)) return;
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    books[month] = state;
+    persist(true);                       /* 지금 달 입력분을 먼저 확정 저장 */
+    month = v;
+    state = normalizeState(books[month]);
+    try { localStorage.setItem(LS_MONTH, month); } catch (e) { }
+    refreshSaved();
+    render();
+    toast(monthLabel(month) + (books[month] ? ' 자료를 열었어요' : ' 새 달이에요 · 입력하면 자동 저장'));
+  });
+
+  var sb = document.getElementById('savedState');
+  if (sb) sb.addEventListener('click', function () {
+    if (!storageOK) { toast('브라우저 저장이 막혀 있어요 (비공개 모드)'); return; }
+    persist(true);
+    toast(monthLabel(month) + ' 값 저장 완료' + (savedAt[month] ? ' · ' + hhmm(savedAt[month]) : ''));
+  });
+
+  document.getElementById('btnPrev').addEventListener('click', function () {
+    var prev = shiftMonth(month, -1);
+    var src = books[prev];
+    if (!src) { toast(monthLabel(prev) + '에 저장된 자료가 없어요'); return; }
+    var c0 = computePnl(state);
+    if ((c0.rev.sum > 0 || c0.totals.costNet > 0) && !confirm(monthLabel(prev) + ' 자료로 덮어쓸까요? 지금 입력한 ' + monthLabel(month) + ' 값은 사라져요.')) return;
+    state = normalizeState(JSON.parse(JSON.stringify(src)));
+    persist(true);
+    render();
+    toast(monthLabel(prev) + ' 값을 불러왔어요');
+  });
+
+  document.getElementById('btnReset').addEventListener('click', function () {
+    if (!confirm(monthLabel(month) + ' 입력값을 모두 비울까요?')) return;
+    state = defaultState();
+    delete books[month];
+    delete savedAt[month];
+    persist(true);
+    render();
+    toast('모든 칸을 비웠어요');
+  });
+
+  document.getElementById('btnCsv').addEventListener('click', exportCsv);
+  document.getElementById('btnPrint').addEventListener('click', function () { window.print(); });
+
+  document.addEventListener('focusout', function (e) {
+    if (e.target && e.target.dataset && e.target.dataset.num) render();
+  });
+}
+
+/* ---------- CSV ---------- */
+var VAT_LABEL = { excl: '부가세 별도', incl: '부가세 포함', none: '매입세액 없음' };
+function csvCell(v) {
+  var s = (v === null || v === undefined) ? '' : String(v);
+  if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+function exportCsv() {
+  var c = computePnl(state);
+  var inc = c.mode === 'included';
+  var rows = [];
+  rows.push(['카페 월간 손익계산서', monthLabel(month)]);
+  rows.push(['기준', inc ? '매출 부가세 포함 입력 / 손익은 부가세 제외' : '매출 공급가액 기준']);
+  rows.push(['출력일', new Date().toLocaleString('ko-KR')]);
+  rows.push([]);
+  rows.push(['구분', '항목', '부가세 처리', '입력금액(원)', '손익반영(원)', '부가세(원)']);
+
+  function add(g, n, vat, inp, net, v) { rows.push([g, n, vat, inp, net, v]); }
+  add('매출', '매장 카드·간편결제', '', Math.round(c.rev.in.card), Math.round(c.rev.netBy.card), '');
+  add('매출', '지역화폐', '', Math.round(c.rev.in.localCurrency), Math.round(c.rev.netBy.localCurrency), '');
+  add('매출', '매장 현금', '', Math.round(c.rev.in.cash), Math.round(c.rev.netBy.cash), '');
+  add('매출', '배달앱', '', Math.round(c.rev.in.delivery), Math.round(c.rev.netBy.delivery), '');
+  add('매출', '매출 합계', inc ? '포함' : '별도', Math.round(c.rev.sum), Math.round(c.rev.net), Math.round(c.rev.vat));
+
+  function costLine(g, n, L, vat) { add(g, n, VAT_LABEL[vat], Math.round(L.amount), Math.round(L.net), Math.round(L.vat)); }
+  costLine('변동비', '원두·부자재', c.lines.beans, state.cogs.beansVat);
+  costLine('변동비', '식자재·부자재', c.lines.ingredients, state.cogs.ingredientsVat);
+  costLine('변동비', '포장재·소모품', c.lines.packaging, state.cogs.packagingVat);
+  costLine('변동비', '온라인 구매', c.lines.online, state.cogs.onlineVat);
+  costLine('변동비', '기타 재료·사입', c.lines.other, state.cogs.otherVat);
+  add('변동비', '재료비 합계', '', Math.round(c.totals.materialGross), Math.round(c.totals.materialsNet),
+    Math.round(c.totals.materialGross - c.totals.materialsNet));
+  costLine('변동비', '카드·간편결제 수수료', c.lines.cardFee, state.cogs.cardVat);
+  costLine('변동비', '배달앱 수수료·배달비', c.lines.delFee, state.cogs.delVat);
+  add('변동비', '변동비 합계', '', Math.round(c.totals.varGross), Math.round(c.totals.varNet), Math.round(c.totals.varGross - c.totals.varNet));
+  costLine('고정비', '임대료', c.lines.rent, state.fixed.rentVat);
+  costLine('고정비', '관리비', c.lines.mgmt, state.fixed.mgmtVat);
+  costLine('고정비', '인건비', c.lines.labor, 'none');
+  costLine('고정비', '인터넷', c.lines.internet, state.fixed.internetVat);
+  costLine('고정비', '포스 프로그램 사용료', c.lines.pos, state.fixed.posVat);
+  costLine('고정비', '포스기 할부금', c.lines.posInst, state.fixed.posInstVat);
+  costLine('고정비', '배달대행 월비', c.lines.rider, state.fixed.riderVat);
+  costLine('고정비', '세무 기장료', c.lines.tax, state.fixed.taxVat);
+  costLine('고정비', '가맹 로열티', c.lines.royalty, state.fixed.royVat);
+  costLine('고정비', '기타 고정비', c.lines.etc, state.fixed.etcVat);
+  add('고정비', '고정비 합계', '', Math.round(c.totals.fixedGross), Math.round(c.totals.fixedNet), Math.round(c.totals.fixedGross - c.totals.fixedNet));
+
+  rows.push([]);
+  rows.push(['손익', '매출총이익', '', '', Math.round(c.totals.grossProfit), '']);
+  rows.push(['손익', '매출총이익률(%)', '', '', (Math.round(c.ratios.grossMargin * 10) / 10), '']);
+  rows.push(['손익', '총비용', '', '', Math.round(c.totals.costNet), '']);
+  rows.push(['손익', '영업이익', '', '', Math.round(c.totals.opProfit), '']);
+  rows.push(['손익', '영업이익률(%)', '', '', (Math.round(c.ratios.opMargin * 10) / 10), '']);
+  rows.push(['참고', '매출세액', '', '', Math.round(c.totals.revVat), '']);
+  rows.push(['참고', '매입세액', '', '', Math.round(c.totals.inputVat), '']);
+  rows.push(['참고', '예상 부가세', '', '', Math.round(c.totals.vatDue), '']);
+  rows.push([]);
+  rows.push(['BEP', '월 BEP 매출(부가세 포함)', '', '', c.bep.gross === null ? '계산불가' : Math.round(c.bep.gross), '']);
+  rows.push(['BEP', '일 BEP 매출(' + c.bep.days + '일)', '', '', c.bep.dailyGross === null ? '' : Math.round(c.bep.dailyGross), '']);
+  rows.push(['BEP', '아메리카노 환산 잔/월', '', '', c.bep.cupsMonth === null ? '' : Math.round(c.bep.cupsMonth), '']);
+  rows.push(['BEP', '아메리카노 환산 잔/일', '', '', c.bep.cupsDay === null ? '' : Math.round(c.bep.cupsDay), '']);
+
+  var csv = '\ufeff' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+  var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = '카페_손익계산서_' + month + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+  toast('CSV로 내보냈어요 (엑셀에서 바로 열려요)');
+}
+
+/* =========================================================================
+   URL 한 번에 채우기  —  ?m=2026-11&rent=500000&labor=3000000&rentVat=excl
+   · m=YYYY-MM 이 있으면 그 달로 전환 (저장된 자료가 있으면 그대로 열고, 없으면 빈칸)
+   · 나머지 키는 그 항목만 덮어쓰고 바로 저장한 뒤 주소창의 쿼리를 지운다
+     → 새로고침해도 예전 링크 값이 다시 덮어쓰지 않는다
+   · 키는 항목 이름(labor, rent, mgmt, beans, ingredients, packaging, online, other,
+     internet, pos, posInst, rider, tax, royAmount, etc, card, localCurrency, cash, delivery,
+     cardAmount, delAmount, cardRate, delRate, americano, days, mgmtVat, beansVat …)
+     또는 전체 경로(fixed.labor, cogs.beans …) 둘 다 된다.
+   ========================================================================= */
+var QUERY_INDEX = null;
+var QUERY_LABELS = {
+  'rev.card': '카드 매출', 'rev.localCurrency': '지역화폐', 'rev.cash': '현금 매출', 'rev.delivery': '배달 매출',
+  'cogs.beans': '원두·부자재', 'cogs.ingredients': '식자재·부자재', 'cogs.packaging': '포장재·소모품',
+  'cogs.online': '온라인 구매', 'cogs.other': '기타 재료',
+  'cogs.cardAmount': '카드 수수료', 'cogs.cardRate': '카드 요율',
+  'cogs.delAmount': '배달 수수료', 'cogs.delRate': '배달 요율',
+  'cogs.cardVat': '카드 수수료 부가세', 'cogs.delVat': '배달 수수료 부가세',
+  'cogs.cardMode': '카드 수수료 방식', 'cogs.delMode': '배달 수수료 방식',
+  'fixed.rent': '임대료', 'fixed.mgmt': '관리비', 'fixed.labor': '인건비',
+  'fixed.internet': '인터넷', 'fixed.pos': '포스 사용료', 'fixed.posInst': '포스 할부금',
+  'fixed.rider': '배달대행 월비', 'fixed.tax': '세무 기장료',
+  'fixed.royAmount': '로열티', 'fixed.royRate': '로열티 요율', 'fixed.royMode': '로열티 방식',
+  'fixed.etc': '기타 고정비',
+  'opts.americano': '아메리카노 기준가', 'opts.days': '영업일수',
+  'vatMode': '매출 부가세 기준'
+};
+var QUERY_MODES = {
+  'cogs.cardMode': ['auto', 'manual'],
+  'cogs.delMode': ['auto', 'manual'],
+  'fixed.royMode': ['fixed', 'percent']
+};
+
+function queryKindOf(path) {
+  if (path === 'vatMode') return 'vatMode';
+  if (/Vat$/.test(path)) return 'vat';
+  if (/Mode$/.test(path)) return 'mode';
+  if (/Rate$/.test(path)) return 'rate';
+  return 'amount';
+}
+/* 기본 상태의 모든 필드 경로 + 짧은 이름(labor, rent …) 색인 */
+function queryIndex() {
+  if (QUERY_INDEX) return QUERY_INDEX;
+  var idx = {};
+  (function walk(o, pre) {
+    Object.keys(o).forEach(function (k) {
+      var p = pre ? pre + '.' + k : k;
+      var v = o[k];
+      if (v && typeof v === 'object') { walk(v, p); return; }
+      var short = p.split('.').pop().toLowerCase();
+      if (!idx[short]) idx[short] = p;
+    });
+  })(defaultState(), '');
+  Object.keys(idx).forEach(function (k) { idx[idx[k].toLowerCase()] = idx[k]; });
+  QUERY_INDEX = idx;
+  return idx;
+}
+function queryPath(key) {
+  var idx = queryIndex();
+  var k = String(key == null ? '' : key).replace(/[\s_-]/g, '').toLowerCase();
+  return idx[k] || null;
+}
+function queryDecode(s) {
+  var t = String(s == null ? '' : s).replace(/\+/g, ' ');
+  try { return decodeURIComponent(t).trim(); } catch (e) { return t.trim(); }
+}
+function queryValue(path, raw) {
+  var kind = queryKindOf(path);
+  var v = String(raw == null ? '' : raw).trim();
+  if (kind === 'vat') return (v === 'incl' || v === 'excl' || v === 'none') ? v : null;
+  if (kind === 'vatMode') return (v === 'included' || v === 'excluded') ? v : null;
+  if (kind === 'mode') return (QUERY_MODES[path] || []).indexOf(v) > -1 ? v : null;
+  var cleaned = v.replace(/,/g, '').replace(/원/g, '').replace(/\s/g, '');
+  if (!/^[0-9][0-9.]*$/.test(cleaned)) return null;
+  var n = Number(cleaned);
+  if (!isFinite(n) || n < 0) return null;
+  if (kind === 'rate') return n > 100 ? null : (Math.round(n * 100) / 100);
+  if (n > 1000000000000) return null;
+  return Math.round(n);
+}
+function readQuery() {
+  var out = { month: '', fields: [], has: false };
+  var search = '';
+  try { search = String((window.location && window.location.search) || ''); } catch (e) { return out; }
+  if (search.length < 2) return out;
+  out.has = true;
+  var pairs = search.replace(/^\?/, '').split('&');
+  for (var i = 0; i < pairs.length; i++) {
+    if (!pairs[i]) continue;
+    var eq = pairs[i].indexOf('=');
+    var key = queryDecode(eq < 0 ? pairs[i] : pairs[i].slice(0, eq));
+    var raw = eq < 0 ? '' : queryDecode(pairs[i].slice(eq + 1));
+    if (!key) continue;
+    var low = key.toLowerCase();
+    if (low === 'm' || low === 'month') {
+      if (/^\d{4}-\d{2}$/.test(raw)) out.month = raw;
+      continue;
+    }
+    var path = queryPath(key);
+    if (!path) continue;
+    var val = queryValue(path, raw);
+    if (val === null) continue;
+    out.fields.push({ path: path, value: val });
+  }
+  return out;
+}
+function queryLabel(path) {
+  if (QUERY_LABELS[path]) return QUERY_LABELS[path];
+  if (/Vat$/.test(path)) return (QUERY_LABELS[path.slice(0, -3)] || path.slice(0, -3)) + ' 부가세';
+  return path;
+}
+/* 넘어온 항목만 덮어쓰고 저장한다 (건드리지 않은 값은 그대로) */
+function applyQuery(q) {
+  var names = [];
+  if (!q || !q.fields || !q.fields.length) return names;
+  var touched = {};
+  q.fields.forEach(function (f) { touched[f.path] = true; });
+  q.fields.forEach(function (f) { setP(state, f.path, f.value); });
+  /* 금액을 직접 넘겼으면 자동계산에 묻히지 않도록 '직접입력'으로 맞춘다 */
+  if (touched['cogs.cardAmount'] && !touched['cogs.cardMode']) state.cogs.cardMode = 'manual';
+  if (touched['cogs.delAmount'] && !touched['cogs.delMode']) state.cogs.delMode = 'manual';
+  q.fields.forEach(function (f) {
+    var n = queryLabel(f.path);
+    if (names.indexOf(n) < 0) names.push(n);
+  });
+  persist(true);
+  return names;
+}
+function queryToast(names) {
+  var list = names.slice(0, 3).join(' · ') + (names.length > 3 ? ' 등' : '');
+  return monthLabel(month) + ' · ' + list + ' 반영 완료';
+}
+/* 주소창의 쿼리만 지운다 (해시·경로는 그대로) */
+function cleanUrlQuery() {
+  try {
+    if (!window.location.search) return;
+    var clean = window.location.pathname + window.location.hash;
+    if (window.history && window.history.replaceState) window.history.replaceState(null, '', clean);
+  } catch (e) { /* file:// 등에서 막히면 그냥 둔다 */ }
+}
+
+/* =========================================================================
+   START
+   ========================================================================= */
+(function start() {
+  var q = readQuery();
+  loadAll();
+  if (q.month) {
+    month = q.month;
+    state = normalizeState(books[month]);
+    try { localStorage.setItem(LS_MONTH, month); } catch (e) { }
+  }
+  var filled = applyQuery(q);
+  document.getElementById('monthInput').value = month;
+  bind();
+  render();
+  if (!storageOK) updateSaved(false); else refreshSaved();
+  if (filled.length) toast(queryToast(filled), 4200);
+  else if (q.month) toast(monthLabel(month) + (books[month] ? ' 자료를 열었어요' : ' 새 달이에요 · 입력하면 자동 저장'));
+  if (q.has) cleanUrlQuery();
+})();
+</script>
+</body>
+</html>

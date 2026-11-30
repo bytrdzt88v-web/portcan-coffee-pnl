@@ -433,10 +433,10 @@
     </div>
 
     <div class="row">
-      <div class="lbl"><span class="name">기타 재료·사입</span><span class="hint">쿠팡 · 마트 · 기타 사입</span></div>
+      <div class="lbl"><span class="name">쿠팡</span><span class="hint">매장 사입 · 소모품 (쿠팡 구매분)</span></div>
       <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="cogs.otherMaterials" id="f-cogs-other" placeholder="0"><span class="unit">원</span></div>
       <div class="sub"><span class="pv" data-net="cogs.otherMaterials"></span>
-        <select class="vatsel incl" data-vat="cogs.otherMaterialsVat" aria-label="기타 재료·사입 부가세 처리">
+        <select class="vatsel incl" data-vat="cogs.otherMaterialsVat" aria-label="쿠팡 부가세 처리">
           <option value="incl">부가세 포함</option><option value="excl">부가세 별도</option><option value="none">매입세액 없음</option>
         </select></div>
     </div>
@@ -654,8 +654,8 @@ function pnlSplit(amount, vatMode) {
   return { amount: a, net: a, vat: a * VAT_RATE };
 }
 
-/* 재료비 5개 항목: 새 구조(마켓봄 · 엠즈푸드 · 배민상회 · 네이버쇼핑 · 기타 재료·사입)를 우선 쓰고,
-   구버전 자료(beans·packaging)만 있으면 입력 합계를 '기타 재료·사입'으로 옮겨 계산한다.
+/* 재료비 5개 항목: 새 구조(마켓봄 · 엠즈푸드 · 배민상회 · 네이버쇼핑 · 쿠팡)를 우선 쓰고,
+   구버전 자료(beans·packaging)만 있으면 입력 합계를 '쿠팡'(내부 키 otherMaterials)으로 옮겨 계산한다.
    → 예전에 넣은 금액이 한 푼도 사라지지 않는다. */
 var MATERIAL_KEYS = ['marketbom', 'msfood', 'baeminMart', 'naverShop', 'otherMaterials'];
 function pnlMaterialLines(C) {
@@ -842,7 +842,7 @@ function defaultState() {
       msfood: 0, msfoodVat: 'incl',         /* 엠즈푸드 — 음료 부재료·소모품 */
       baeminMart: 0, baeminMartVat: 'incl', /* 배민상회 — 포장재·소모품 */
       naverShop: 0, naverShopVat: 'incl',   /* 네이버쇼핑 — 네이버페이·스마트스토어 */
-      otherMaterials: 0, otherMaterialsVat: 'incl', /* 기타 재료·사입 — 쿠팡·마트 등 */
+      otherMaterials: 0, otherMaterialsVat: 'incl', /* 쿠팡 — 매장 사입·소모품 */
       cardMode: 'auto', cardRate: 1.5, cardAmount: 0, cardVat: 'incl',
       delMode: 'auto', delRate: 12, delAmount: 0, delVat: 'incl'
     },
@@ -905,7 +905,7 @@ var VAT_PATHS = ['cogs.marketbomVat', 'cogs.msfoodVat', 'cogs.baeminMartVat', 'c
   'fixed.rentVat', 'fixed.mgmtVat', 'fixed.internetVat', 'fixed.posVat',
   'fixed.riderVat', 'fixed.taxVat', 'fixed.posInstVat', 'fixed.royVat', 'fixed.etcVat'];
 
-/* ---------- 구버전 자료 이전 (원두·음료 부재료 + 포장재·소모품 → 기타 재료·사입) ----------
+/* ---------- 구버전 자료 이전 (원두·음료 부재료 + 포장재·소모품 → 쿠팡) ----------
    사용자가 입력 중인 달(2026-10)을 포함해 저장된 값은 한 푼도 버리지 않고 합계를 그대로 옮긴다. */
 var LS_MIGRATED = 'portcan-pnl:v2:migrated';
 var migratedInfo = {};        /* { '2026-10': { from: 6200000 } } — 옮긴 합계 안내용 */
@@ -1444,7 +1444,7 @@ function renderTable(c) {
   line('엠즈푸드', numText(c.lines.msfood.net));
   line('배민상회', numText(c.lines.baeminMart.net));
   line('네이버쇼핑', numText(c.lines.naverShop.net));
-  line('기타 재료·사입', numText(c.lines.otherMaterials.net));
+  line('쿠팡', numText(c.lines.otherMaterials.net));
   line('재료비 합계', '<b>' + numText(c.totals.materialsNet) + '</b>');
   line('카드·간편결제 수수료', numText(c.lines.cardFee.net));
   line('배달앱 수수료·배달비', numText(c.lines.delFee.net));
@@ -1499,7 +1499,7 @@ function renderMigratedNote() {
   if (!info) { el.style.display = 'none'; el.textContent = ''; return; }
   el.style.display = '';
   el.textContent = '예전에 입력한 「원두·음료 부재료」 + 「포장재·소모품」 합계 ' + won(info.from)
-    + '을(를) 「기타 재료·사입」으로 그대로 옮겨 두었어요. 이제 마켓봄 · 엠즈푸드 · 배민상회 · 네이버쇼핑으로 나눠 넣으면 더 정확해져요.';
+    + '을(를) 「쿠팡」으로 그대로 옮겨 두었어요. 이제 마켓봄 · 엠즈푸드 · 배민상회 · 네이버쇼핑 · 쿠팡으로 나눠 넣으면 더 정확해져요.';
 }
 
 function render() {
@@ -1689,7 +1689,7 @@ function exportCsv() {
   costLine('변동비', '엠즈푸드', c.lines.msfood, state.cogs.msfoodVat);
   costLine('변동비', '배민상회', c.lines.baeminMart, state.cogs.baeminMartVat);
   costLine('변동비', '네이버쇼핑', c.lines.naverShop, state.cogs.naverShopVat);
-  costLine('변동비', '기타 재료·사입', c.lines.otherMaterials, state.cogs.otherMaterialsVat);
+  costLine('변동비', '쿠팡', c.lines.otherMaterials, state.cogs.otherMaterialsVat);
   add('변동비', '재료비 합계', '', Math.round(c.totals.materialGross), Math.round(c.totals.materialsNet),
     Math.round(c.totals.materialGross - c.totals.materialsNet));
   costLine('변동비', '카드·간편결제 수수료', c.lines.cardFee, state.cogs.cardVat);
@@ -1743,12 +1743,14 @@ function exportCsv() {
      rent, internet, pos, posInst, rider, tax, royAmount, etc, card, localCurrency, cash, delivery,
      cardAmount, delAmount, cardRate, delRate, americano, days, mgmtVat, marketbomVat …)
      또는 전체 경로(fixed.labor, cogs.msfood …) 둘 다 된다.
+     재료비 마지막 칸은 화면 이름인 coupang(별칭, 부가세는 coupangVat)로도 넘길 수 있다
+     → 내부 키 otherMaterials 와 같은 칸.
    ========================================================================= */
 var QUERY_INDEX = null;
 var QUERY_LABELS = {
   'rev.card': '카드 매출', 'rev.localCurrency': '지역화폐', 'rev.cash': '현금 매출', 'rev.delivery': '배달 매출',
   'cogs.marketbom': '마켓봄', 'cogs.msfood': '엠즈푸드', 'cogs.baeminMart': '배민상회',
-  'cogs.naverShop': '네이버쇼핑', 'cogs.otherMaterials': '기타 재료',
+  'cogs.naverShop': '네이버쇼핑', 'cogs.otherMaterials': '쿠팡',
   'cogs.cardAmount': '카드 수수료', 'cogs.cardRate': '카드 요율',
   'cogs.delAmount': '배달 수수료', 'cogs.delRate': '배달 요율',
   'cogs.cardVat': '카드 수수료 부가세', 'cogs.delVat': '배달 수수료 부가세',
@@ -1767,6 +1769,11 @@ var QUERY_MODES = {
   'fixed.royMode': ['fixed', 'percent']
 };
 
+/* 화면에 보이는 이름 그대로 넘길 수 있는 별칭 (내부 키는 그대로 둔다) */
+var QUERY_ALIAS = {
+  coupang: 'cogs.otherMaterials',
+  coupangvat: 'cogs.otherMaterialsVat'
+};
 function queryKindOf(path) {
   if (path === 'vatMode') return 'vatMode';
   if (/Vat$/.test(path)) return 'vat';
@@ -1794,6 +1801,7 @@ function queryIndex() {
 function queryPath(key) {
   var idx = queryIndex();
   var k = String(key == null ? '' : key).replace(/[\s_-]/g, '').toLowerCase();
+  if (QUERY_ALIAS[k]) return QUERY_ALIAS[k];
   return idx[k] || null;
 }
 function queryDecode(s) {

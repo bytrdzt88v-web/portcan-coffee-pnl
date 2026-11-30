@@ -393,12 +393,23 @@
       <div class="sub"><span class="share" data-share="zeropay">0%</span><span class="pv" data-net="rev.zeropay"></span></div>
     </div>
     <div class="row">
-      <div class="lbl"><span class="name">식권</span><span class="hint">한국전자식권(식신) · 현대벤디스(식권대장) · 브릿지엠(푸드콘)</span></div>
-      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="rev.mealTicket" id="f-rev-mealTicket" placeholder="0"><span class="unit">원</span></div>
-      <div class="sub"><span class="share" data-share="mealTicket">0%</span><span class="pv" data-net="rev.mealTicket"></span></div>
+      <div class="lbl"><span class="name">식신</span><span class="hint">한국전자식권 · 식대 세금계산서</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="rev.siksin" id="f-rev-siksin" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub"><span class="share" data-share="siksin">0%</span><span class="pv" data-net="rev.siksin"></span></div>
+    </div>
+    <div class="row">
+      <div class="lbl"><span class="name">식권대장</span><span class="hint">현대벤디스 · 식대 세금계산서</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="rev.sikkwon" id="f-rev-sikkwon" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub"><span class="share" data-share="sikkwon">0%</span><span class="pv" data-net="rev.sikkwon"></span></div>
+    </div>
+    <div class="row">
+      <div class="lbl"><span class="name">푸드콘</span><span class="hint">브릿지엠 · 식대 세금계산서</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="rev.foodcon" id="f-rev-foodcon" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub"><span class="share" data-share="foodcon">0%</span><span class="pv" data-net="rev.foodcon"></span></div>
     </div>
     <div class="total"><span class="t">매출 합계</span><span class="n" id="revTotal">0원</span></div>
     <div class="sub" style="margin-top:6px" id="revNetNote"></div>
+    <div class="legacy" id="mealMigrated" style="display:none"></div>
     <div class="legacy" id="legacyGroup" style="display:none"></div>
   </section>
 
@@ -711,9 +722,12 @@ function computePnl(s) {
     cash: Math.max(0, pnlNum(R.cash)),
     delivery: Math.max(0, pnlNum(R.delivery)),
     zeropay: Math.max(0, pnlNum(R.zeropay)),
-    mealTicket: Math.max(0, pnlNum(R.mealTicket))
+    siksin: Math.max(0, pnlNum(R.siksin)),        /* 식신 — 한국전자식권 */
+    sikkwon: Math.max(0, pnlNum(R.sikkwon)),      /* 식권대장 — 현대벤디스 */
+    foodcon: Math.max(0, pnlNum(R.foodcon))       /* 푸드콘 — 브릿지엠 */
   };
-  var revSum = revIn.card + revIn.localCurrency + revIn.cash + revIn.delivery + revIn.zeropay + revIn.mealTicket;
+  var revSum = revIn.card + revIn.localCurrency + revIn.cash + revIn.delivery + revIn.zeropay
+    + revIn.siksin + revIn.sikkwon + revIn.foodcon;
   var revGross = inc ? revSum : revSum * (1 + VAT_RATE);
   var revNet = revGross / (1 + VAT_RATE);
   var revVat = revGross - revNet;
@@ -723,7 +737,9 @@ function computePnl(s) {
     cash: inc ? revIn.cash / (1 + VAT_RATE) : revIn.cash,
     delivery: inc ? revIn.delivery / (1 + VAT_RATE) : revIn.delivery,
     zeropay: inc ? revIn.zeropay / (1 + VAT_RATE) : revIn.zeropay,
-    mealTicket: inc ? revIn.mealTicket / (1 + VAT_RATE) : revIn.mealTicket
+    siksin: inc ? revIn.siksin / (1 + VAT_RATE) : revIn.siksin,
+    sikkwon: inc ? revIn.sikkwon / (1 + VAT_RATE) : revIn.sikkwon,
+    foodcon: inc ? revIn.foodcon / (1 + VAT_RATE) : revIn.foodcon
   };
   var shareBy = {
     card: revSum > 0 ? revIn.card / revSum * 100 : 0,
@@ -731,11 +747,13 @@ function computePnl(s) {
     cash: revSum > 0 ? revIn.cash / revSum * 100 : 0,
     delivery: revSum > 0 ? revIn.delivery / revSum * 100 : 0,
     zeropay: revSum > 0 ? revIn.zeropay / revSum * 100 : 0,
-    mealTicket: revSum > 0 ? revIn.mealTicket / revSum * 100 : 0
+    siksin: revSum > 0 ? revIn.siksin / revSum * 100 : 0,
+    sikkwon: revSum > 0 ? revIn.sikkwon / revSum * 100 : 0,
+    foodcon: revSum > 0 ? revIn.foodcon / revSum * 100 : 0
   };
 
   /* ---------- 2) 변동비 ----------
-     카드·페이 수수료 기준은 그대로 (매장 카드·페이 + 지역화폐) — 제로페이·식권은 별도 정산이라 뺀다. */
+     카드·페이 수수료 기준은 그대로 (매장 카드·페이 + 지역화폐) — 제로페이·식권(3사)은 별도 정산이라 뺀다. */
   var cardRevBase = revIn.card + revIn.localCurrency;                   /* 지역화폐도 카드결제분 → 수수료 대상 */
   var cardBase = inc ? cardRevBase : cardRevBase * (1 + VAT_RATE);      /* 수수료는 결제 총액 기준 */
   var delBase = inc ? revIn.delivery : revIn.delivery * (1 + VAT_RATE);
@@ -863,7 +881,7 @@ var LABOR_DEFAULT = 7981820;
 function defaultState() {
   return {
     vatMode: 'included',
-    rev: { card: 0, localCurrency: 0, cash: 0, delivery: 0, zeropay: 0, mealTicket: 0 },
+    rev: { card: 0, localCurrency: 0, cash: 0, delivery: 0, zeropay: 0, siksin: 0, sikkwon: 0, foodcon: 0 },
     cogs: {
       marketbom: 0, marketbomVat: 'incl',   /* 마켓봄 — 원두·소모품 */
       msfood: 0, msfoodVat: 'incl',         /* 엠즈푸드 — 음료 부재료·소모품 */
@@ -893,7 +911,7 @@ function defaultState() {
 /* 예시 데이터 — 매출·변동비·인건비만 채운 가상 값 */
 function sampleState() {
   var s = defaultState();
-  s.rev = { card: 15500000, localCurrency: 900000, cash: 1300000, delivery: 3800000, zeropay: 0, mealTicket: 0 };
+  s.rev = { card: 15500000, localCurrency: 900000, cash: 1300000, delivery: 3800000, zeropay: 0, siksin: 0, sikkwon: 0, foodcon: 0 };
   s.cogs.marketbom = 2400000;
   s.cogs.msfood = 1100000;
   s.cogs.baeminMart = 1500000;
@@ -969,6 +987,35 @@ function materialPath(p) {
   var k = p.slice(5).replace(/Vat$/, '');
   return MATERIAL_KEYS.indexOf(k) > -1;
 }
+
+/* ---------- 식권 1칸 → 식신 · 식권대장 · 푸드콘 3칸 (2026-11-30) ----------
+   직전 버전에서 저장된 통합 「식권」(rev.mealTicket) 값은 한 푼도 버리지 않고 「식신」 칸으로 옮긴다.
+   어느 회사 몫인지 저장본에 없으므로 임의로 나누지 않고, 옮긴 사실을 매출 아래에 안내한다.
+   세 칸을 직접 채우면(또는 원클릭 링크로 받으면) 안내는 사라진다. */
+var LS_MEAL_MIGRATED = 'portcan-pnl:v2:meal-migrated';
+var mealMigratedInfo = {};        /* { '2026-10': { from: 496673 } } — 옮긴 합계 안내용 */
+var lastMealMigration = null;     /* normalizeState가 방금 옮긴 합계 (없으면 null) */
+var MEAL_KEYS = ['siksin', 'sikkwon', 'foodcon'];
+
+function saveMealMigratedInfo() {
+  if (!storageOK) return;
+  try { localStorage.setItem(LS_MEAL_MIGRATED, JSON.stringify(mealMigratedInfo)); } catch (e) { }
+}
+function noteMealMigration(m) {
+  if (lastMealMigration !== null && lastMealMigration > 0) {
+    mealMigratedInfo[m] = { from: Math.round(lastMealMigration) };
+    saveMealMigratedInfo();
+  }
+  lastMealMigration = null;
+}
+function mealPath(p) {
+  if (!p || p.indexOf('rev.') !== 0) return false;
+  return MEAL_KEYS.indexOf(p.slice(4)) > -1;
+}
+function clearMealMigrated(m) {
+  if (mealMigratedInfo[m]) { delete mealMigratedInfo[m]; saveMealMigratedInfo(); }
+}
+
 function normalizeState(src) {
   var copy = null, migratedFrom = null;
   if (src && typeof src === 'object') {
@@ -978,9 +1025,16 @@ function normalizeState(src) {
   var s = mergeDef(defaultState(), copy);
   VAT_PATHS.forEach(function (p) { setP(s, p, pnlVatMode(getP(s, p))); });
   if (s.vatMode !== 'excluded') s.vatMode = 'included';
-  /* 예전 저장본에 없던 매출 칸(제로페이·식권)은 0으로만 채운다 → 기존 입력값은 그대로 */
+  /* 예전 저장본에 없던 매출 칸(제로페이·식권 3사)은 0으로만 채운다 → 기존 입력값은 그대로 */
   s.rev.zeropay = Math.max(0, pnlNum(s.rev.zeropay));
-  s.rev.mealTicket = Math.max(0, pnlNum(s.rev.mealTicket));
+  s.rev.siksin = Math.max(0, pnlNum(s.rev.siksin));
+  s.rev.sikkwon = Math.max(0, pnlNum(s.rev.sikkwon));
+  s.rev.foodcon = Math.max(0, pnlNum(s.rev.foodcon));
+  /* 직전 버전의 통합 「식권」 1칸은 버리지 않고 「식신」으로 옮긴다 (식신 칸에 이미 값이 있으면 더한다) */
+  var legacyMeal = Math.max(0, pnlNum(s.rev.mealTicket));
+  if (legacyMeal > 0) s.rev.siksin = Math.max(0, pnlNum(s.rev.siksin)) + legacyMeal;
+  lastMealMigration = legacyMeal > 0 ? legacyMeal : null;
+  delete s.rev.mealTicket;
   if (s.cogs.cardMode !== 'manual') s.cogs.cardMode = 'auto';
   if (s.cogs.delMode !== 'manual') s.cogs.delMode = 'auto';
   if (s.fixed.royMode !== 'percent') s.fixed.royMode = 'fixed';
@@ -1052,6 +1106,11 @@ function loadAll() {
       var obj3 = JSON.parse(mg);
       if (obj3 && typeof obj3 === 'object') migratedInfo = obj3;
     }
+    var mgm = localStorage.getItem(LS_MEAL_MIGRATED);
+    if (mgm) {
+      var obj4 = JSON.parse(mgm);
+      if (obj4 && typeof obj4 === 'object') mealMigratedInfo = obj4;
+    }
     var th = localStorage.getItem(LS_THEME);
     if (th === 'light' || th === 'dark' || th === 'auto') document.documentElement.setAttribute('data-theme', th);
   } catch (e) {
@@ -1060,6 +1119,7 @@ function loadAll() {
   fillLaborOnce();          /* 인건비 기본값 — 저장된 달에 한 번만 */
   state = normalizeState(books[month]);
   noteMigration(month);
+  noteMealMigration(month);
 }
 
 /* 인건비 기본값 한 번만 채우기
@@ -1222,7 +1282,9 @@ function syncLabels(c) {
     'rev.cash': inc ? '공급가액 ' + won(c.rev.netBy.cash) : '부가세 포함 ' + won(c.rev.netBy.cash * 1.1),
     'rev.delivery': inc ? '공급가액 ' + won(c.rev.netBy.delivery) : '부가세 포함 ' + won(c.rev.netBy.delivery * 1.1),
     'rev.zeropay': inc ? '공급가액 ' + won(c.rev.netBy.zeropay) : '부가세 포함 ' + won(c.rev.netBy.zeropay * 1.1),
-    'rev.mealTicket': inc ? '공급가액 ' + won(c.rev.netBy.mealTicket) : '부가세 포함 ' + won(c.rev.netBy.mealTicket * 1.1),
+    'rev.siksin': inc ? '공급가액 ' + won(c.rev.netBy.siksin) : '부가세 포함 ' + won(c.rev.netBy.siksin * 1.1),
+    'rev.sikkwon': inc ? '공급가액 ' + won(c.rev.netBy.sikkwon) : '부가세 포함 ' + won(c.rev.netBy.sikkwon * 1.1),
+    'rev.foodcon': inc ? '공급가액 ' + won(c.rev.netBy.foodcon) : '부가세 포함 ' + won(c.rev.netBy.foodcon * 1.1),
     'cogs.marketbom': netLabel(c.lines.marketbom, state.cogs.marketbomVat),
     'cogs.msfood': netLabel(c.lines.msfood, state.cogs.msfoodVat),
     'cogs.baeminMart': netLabel(c.lines.baeminMart, state.cogs.baeminMartVat),
@@ -1471,7 +1533,9 @@ function renderTable(c) {
   line('매장 현금', numText(c.rev.in.cash));
   line('배달앱', numText(c.rev.in.delivery));
   line('제로페이', numText(c.rev.in.zeropay));
-  line('식권', numText(c.rev.in.mealTicket));
+  line('식신', numText(c.rev.in.siksin));
+  line('식권대장', numText(c.rev.in.sikkwon));
+  line('푸드콘', numText(c.rev.in.foodcon));
   line('<b>매출 합계 (' + (inc ? '부가세 포함' : '공급가액') + ')</b>', '<b>' + numText(c.rev.sum) + '</b>');
   line('공급가액 / 매출세액', numText(c.rev.net) + ' / ' + numText(c.rev.vat));
 
@@ -1529,6 +1593,17 @@ function renderLegacyNote() {
   }
 }
 
+function renderMealMigratedNote() {
+  var el = document.getElementById('mealMigrated');
+  if (!el) return;
+  var info = mealMigratedInfo[month];
+  if (!info) { el.style.display = 'none'; el.textContent = ''; return; }
+  el.style.display = '';
+  el.textContent = '예전에 한 칸으로 입력하던 「식권」 ' + won(info.from)
+    + '을(를) 「식신」 칸으로 옮겨 두었어요. 어느 회사 몫인지는 저장된 값에 없어서 나누지 않았어요. '
+    + '이제 식신 · 식권대장 · 푸드콘으로 나눠 넣으면 더 정확해져요.';
+}
+
 function renderMigratedNote() {
   var el = document.getElementById('cogsMigrated');
   if (!el) return;
@@ -1551,6 +1626,7 @@ function render() {
   renderTable(c);
   renderLegacyNote();
   renderMigratedNote();
+  renderMealMigratedNote();
   window.__pnlLast = c;
 }
 
@@ -1588,6 +1664,7 @@ function bind() {
 
     setP(state, path, decimal ? (raw === '' ? 0 : Number(raw)) : (raw ? Number(raw) : 0));
     if (materialPath(path) && migratedInfo[month]) { delete migratedInfo[month]; saveMigratedInfo(); }
+    if (mealPath(path)) clearMealMigrated(month);
     persist();
     render();
   });
@@ -1634,6 +1711,7 @@ function bind() {
     month = v;
     state = normalizeState(books[month]);
     noteMigration(month);
+    noteMealMigration(month);
     try { localStorage.setItem(LS_MONTH, month); } catch (e) { }
     refreshSaved();
     render();
@@ -1655,6 +1733,7 @@ function bind() {
     if ((c0.rev.sum > 0 || c0.totals.costNet > 0) && !confirm(monthLabel(prev) + ' 자료로 덮어쓸까요? 지금 입력한 ' + monthLabel(month) + ' 값은 사라져요.')) return;
     state = normalizeState(JSON.parse(JSON.stringify(src)));
     noteMigration(month);
+    noteMealMigration(month);
     persist(true);
     render();
     toast(monthLabel(prev) + ' 값을 불러왔어요');
@@ -1664,6 +1743,7 @@ function bind() {
     var c0 = computePnl(state);
     if ((c0.rev.sum > 0) && !confirm('지금 입력한 매출을 예시 값으로 바꿀까요?')) return;
     state = sampleState();
+    clearMealMigrated(month);
     persist(true);
     render();
     toast('예시 값이에요. 실제 숫자로 바꿔 주세요!');
@@ -1673,6 +1753,7 @@ function bind() {
     if (!confirm(monthLabel(month) + ' 입력값을 기본 고정비 상태로 되돌릴까요?')) return;
     state = defaultState();
     delete books[month];
+    clearMealMigrated(month);
     persist(true);
     render();
     toast('기본값으로 되돌렸어요');
@@ -1720,7 +1801,9 @@ function exportCsv() {
   add('매출', '매장 현금', '', Math.round(c.rev.in.cash), Math.round(c.rev.netBy.cash), '');
   add('매출', '배달앱', '', Math.round(c.rev.in.delivery), Math.round(c.rev.netBy.delivery), '');
   add('매출', '제로페이', '', Math.round(c.rev.in.zeropay), Math.round(c.rev.netBy.zeropay), '');
-  add('매출', '식권', '', Math.round(c.rev.in.mealTicket), Math.round(c.rev.netBy.mealTicket), '');
+  add('매출', '식신', '', Math.round(c.rev.in.siksin), Math.round(c.rev.netBy.siksin), '');
+  add('매출', '식권대장', '', Math.round(c.rev.in.sikkwon), Math.round(c.rev.netBy.sikkwon), '');
+  add('매출', '푸드콘', '', Math.round(c.rev.in.foodcon), Math.round(c.rev.netBy.foodcon), '');
   add('매출', '매출 합계', inc ? '포함' : '별도', Math.round(c.rev.sum), Math.round(c.rev.net), Math.round(c.rev.vat));
 
   function costLine(g, n, L, vat) { add(g, n, VAT_LABEL[vat], Math.round(L.amount), Math.round(L.net), Math.round(L.vat)); }
@@ -1781,7 +1864,7 @@ function exportCsv() {
      → 새로고침해도 예전 링크 값이 다시 덮어쓰지 않는다
    · 키는 항목 이름(labor, mgmt, marketbom, msfood, baeminMart, naverShop, otherMaterials,
      rent, internet, pos, posInst, rider, tax, royAmount, etc, card, localCurrency, cash, delivery,
-     zeropay, mealTicket(별칭 meal), cardAmount, delAmount, cardRate, delRate, deliveryFee(별칭 riderFee), americano, days, mgmtVat, marketbomVat …)
+     zeropay, siksin, sikkwon, foodcon, cardAmount, delAmount, cardRate, delRate, deliveryFee(별칭 riderFee), americano, days, mgmtVat, marketbomVat …)
      또는 전체 경로(fixed.labor, cogs.msfood …) 둘 다 된다.
      재료비 마지막 칸은 화면 이름인 coupang(별칭, 부가세는 coupangVat)로도 넘길 수 있다
      → 내부 키 otherMaterials 와 같은 칸.
@@ -1789,7 +1872,7 @@ function exportCsv() {
 var QUERY_INDEX = null;
 var QUERY_LABELS = {
   'rev.card': '카드 매출', 'rev.localCurrency': '지역화폐', 'rev.cash': '현금 매출', 'rev.delivery': '배달 매출',
-  'rev.zeropay': '제로페이', 'rev.mealTicket': '식권',
+  'rev.zeropay': '제로페이', 'rev.siksin': '식신', 'rev.sikkwon': '식권대장', 'rev.foodcon': '푸드콘',
   'cogs.marketbom': '마켓봄', 'cogs.msfood': '엠즈푸드', 'cogs.baeminMart': '배민상회',
   'cogs.naverShop': '네이버쇼핑', 'cogs.otherMaterials': '쿠팡',
   'cogs.cardAmount': '카드 수수료', 'cogs.cardRate': '카드 요율',
@@ -1817,8 +1900,8 @@ var QUERY_ALIAS = {
   coupangvat: 'cogs.otherMaterialsVat',
   riderfee: 'cogs.deliveryFee',          /* 배달대행료 = fixed.rider(월비)와 구분되는 변동 배달료 */
   riderfeevat: 'cogs.deliveryFeeVat',
-  meal: 'rev.mealTicket',                /* 식권 — 짧은 별칭 */
-  mealticket: 'rev.mealTicket'
+  meal: 'rev.siksin',                    /* 옛 통합 식권 링크 — 이제 첫 칸(식신)으로 */
+  mealticket: 'rev.siksin'
 };
 function queryKindOf(path) {
   if (path === 'vatMode') return 'vatMode';
@@ -1906,6 +1989,8 @@ function applyQuery(q) {
   var touched = {};
   q.fields.forEach(function (f) { touched[f.path] = true; });
   q.fields.forEach(function (f) { setP(state, f.path, f.value); });
+  /* 식권 3칸을 링크로 받았으면 옛 통합 식권 안내는 지운다 */
+  if (touched['rev.siksin'] || touched['rev.sikkwon'] || touched['rev.foodcon']) clearMealMigrated(month);
   /* 금액을 직접 넘겼으면 자동계산에 묻히지 않도록 '직접입력'으로 맞춘다 */
   if (touched['cogs.cardAmount'] && !touched['cogs.cardMode']) state.cogs.cardMode = 'manual';
   if (touched['cogs.delAmount'] && !touched['cogs.delMode']) state.cogs.delMode = 'manual';
@@ -1939,6 +2024,7 @@ function cleanUrlQuery() {
     month = q.month;
     state = normalizeState(books[month]);
     noteMigration(month);
+    noteMealMigration(month);
     try { localStorage.setItem(LS_MONTH, month); } catch (e) { }
   }
   var filled = applyQuery(q);

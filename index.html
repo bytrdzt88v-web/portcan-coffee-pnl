@@ -473,6 +473,15 @@
       </div>
     </div>
 
+    <div class="row">
+      <div class="lbl"><span class="name">배달대행료</span><span class="hint">배달대행사 건당 배달료 합계 (월 고정 이용료는 아래 고정비의 배달대행 월비)</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="cogs.deliveryFee" id="f-cogs-riderfee" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub"><span class="pv" data-net="cogs.deliveryFee"></span>
+        <select class="vatsel incl" data-vat="cogs.deliveryFeeVat" aria-label="배달대행료 부가세 처리">
+          <option value="incl">부가세 포함</option><option value="excl">부가세 별도</option><option value="none">매입세액 없음</option>
+        </select></div>
+    </div>
+
     <div class="total"><span class="t">변동비 합계</span><span class="n" id="cogsTotal">0원</span></div>
     <div class="sub" style="margin-top:6px" id="cogsNote"></div>
     <div class="legacy" id="cogsMigrated" style="display:none"></div>
@@ -731,6 +740,7 @@ function computePnl(s) {
     otherMaterials: M.otherMaterials,
     cardFee: pnlSplit(cardFeeAmt, C.cardVat),
     delFee: pnlSplit(delFeeAmt, C.delVat),
+    deliveryFee: pnlSplit(C.deliveryFee, C.deliveryFeeVat),   /* 배달대행료 — 건당 배달료 합계 (직접 입력) */
     rent: pnlSplit(F.rent, F.rentVat),
     mgmt: pnlSplit(F.mgmt, F.mgmtVat),
     labor: pnlSplit(F.labor, 'none'),
@@ -745,7 +755,7 @@ function computePnl(s) {
 
   var materialsNet = L.marketbom.net + L.msfood.net + L.baeminMart.net + L.naverShop.net + L.otherMaterials.net;
   var cogsNet = materialsNet;                                  /* 매출원가 (재료비 합계) */
-  var feeNet = L.cardFee.net + L.delFee.net;                   /* 카드·배달 수수료 */
+  var feeNet = L.cardFee.net + L.delFee.net + L.deliveryFee.net;  /* 카드·배달 수수료 + 배달대행료 */
   var varNet = cogsNet + feeNet;
   var rentRoyNet = L.rent.net + L.mgmt.net + L.royalty.net;    /* 임차·관리·로열티 */
   var otherFixedNet = L.internet.net + L.pos.net + L.posInst.net + L.rider.net + L.tax.net + L.etc.net;
@@ -756,7 +766,7 @@ function computePnl(s) {
   var grossProfit = revNet - cogsNet;
 
   var inputVat = L.marketbom.vat + L.msfood.vat + L.baeminMart.vat + L.naverShop.vat + L.otherMaterials.vat
-    + L.cardFee.vat + L.delFee.vat
+    + L.cardFee.vat + L.delFee.vat + L.deliveryFee.vat
     + L.rent.vat + L.mgmt.vat + L.internet.vat + L.pos.vat + L.posInst.vat + L.rider.vat + L.tax.vat + L.royalty.vat + L.etc.vat;
   var vatDue = revVat - inputVat;
 
@@ -798,12 +808,12 @@ function computePnl(s) {
     totals: {
       cogsNet: cogsNet, materialsNet: materialsNet,
       materialGross: L.marketbom.amount + L.msfood.amount + L.baeminMart.amount + L.naverShop.amount + L.otherMaterials.amount,
-      feeNet: feeNet, varNet: varNet,
+      feeNet: feeNet, deliveryFeeNet: L.deliveryFee.net, varNet: varNet,
       rentRoyNet: rentRoyNet, otherFixedNet: otherFixedNet, fixedNet: fixedNet,
       costNet: costNet, grossProfit: grossProfit, opProfit: opProfit,
       inputVat: inputVat, vatDue: vatDue, revVat: revVat,
       varGross: L.marketbom.amount + L.msfood.amount + L.baeminMart.amount + L.naverShop.amount + L.otherMaterials.amount
-        + L.cardFee.amount + L.delFee.amount,
+        + L.cardFee.amount + L.delFee.amount + L.deliveryFee.amount,
       fixedGross: L.rent.amount + L.mgmt.amount + L.labor.amount + L.internet.amount
         + L.pos.amount + L.posInst.amount + L.rider.amount + L.tax.amount + L.royalty.amount + L.etc.amount
     },
@@ -844,7 +854,8 @@ function defaultState() {
       naverShop: 0, naverShopVat: 'incl',   /* 네이버쇼핑 — 네이버페이·스마트스토어 */
       otherMaterials: 0, otherMaterialsVat: 'incl', /* 쿠팡 — 매장 사입·소모품 */
       cardMode: 'auto', cardRate: 1.5, cardAmount: 0, cardVat: 'incl',
-      delMode: 'auto', delRate: 12, delAmount: 0, delVat: 'incl'
+      delMode: 'auto', delRate: 12, delAmount: 0, delVat: 'incl',
+      deliveryFee: 0, deliveryFeeVat: 'incl'   /* 배달대행료 — 배달대행사 건당 배달료 합계 */
     },
     fixed: {
       rent: 1900000, rentVat: 'excl',          /* 임대료 */
@@ -901,7 +912,7 @@ function mergeDef(base, src) {
   return out;
 }
 var VAT_PATHS = ['cogs.marketbomVat', 'cogs.msfoodVat', 'cogs.baeminMartVat', 'cogs.naverShopVat', 'cogs.otherMaterialsVat',
-  'cogs.cardVat', 'cogs.delVat',
+  'cogs.cardVat', 'cogs.delVat', 'cogs.deliveryFeeVat',
   'fixed.rentVat', 'fixed.mgmtVat', 'fixed.internetVat', 'fixed.posVat',
   'fixed.riderVat', 'fixed.taxVat', 'fixed.posInstVat', 'fixed.royVat', 'fixed.etcVat'];
 
@@ -1197,6 +1208,7 @@ function syncLabels(c) {
     'cogs.otherMaterials': netLabel(c.lines.otherMaterials, state.cogs.otherMaterialsVat),
     'cogs.cardFee': netLabel(c.lines.cardFee, state.cogs.cardVat),
     'cogs.delFee': netLabel(c.lines.delFee, state.cogs.delVat),
+    'cogs.deliveryFee': netLabel(c.lines.deliveryFee, state.cogs.deliveryFeeVat),
     'fixed.rent': netLabel(c.lines.rent, state.fixed.rentVat),
     'fixed.mgmt': netLabel(c.lines.mgmt, state.fixed.mgmtVat),
     'fixed.labor': netLabel(c.lines.labor, 'none'),
@@ -1448,6 +1460,7 @@ function renderTable(c) {
   line('재료비 합계', '<b>' + numText(c.totals.materialsNet) + '</b>');
   line('카드·간편결제 수수료', numText(c.lines.cardFee.net));
   line('배달앱 수수료·배달비', numText(c.lines.delFee.net));
+  line('배달대행료', numText(c.lines.deliveryFee.net));
   line('<b>변동비 합계</b>', '<b>' + numText(c.totals.varNet) + '</b>');
 
   grp('3) 고정비');
@@ -1694,6 +1707,7 @@ function exportCsv() {
     Math.round(c.totals.materialGross - c.totals.materialsNet));
   costLine('변동비', '카드·간편결제 수수료', c.lines.cardFee, state.cogs.cardVat);
   costLine('변동비', '배달앱 수수료·배달비', c.lines.delFee, state.cogs.delVat);
+  costLine('변동비', '배달대행료', c.lines.deliveryFee, state.cogs.deliveryFeeVat);
   add('변동비', '변동비 합계', '', Math.round(c.totals.varGross), Math.round(c.totals.varNet), Math.round(c.totals.varGross - c.totals.varNet));
   costLine('고정비', '임대료', c.lines.rent, state.fixed.rentVat);
   costLine('고정비', '관리비', c.lines.mgmt, state.fixed.mgmtVat);
@@ -1741,7 +1755,7 @@ function exportCsv() {
      → 새로고침해도 예전 링크 값이 다시 덮어쓰지 않는다
    · 키는 항목 이름(labor, mgmt, marketbom, msfood, baeminMart, naverShop, otherMaterials,
      rent, internet, pos, posInst, rider, tax, royAmount, etc, card, localCurrency, cash, delivery,
-     cardAmount, delAmount, cardRate, delRate, americano, days, mgmtVat, marketbomVat …)
+     cardAmount, delAmount, cardRate, delRate, deliveryFee(별칭 riderFee), americano, days, mgmtVat, marketbomVat …)
      또는 전체 경로(fixed.labor, cogs.msfood …) 둘 다 된다.
      재료비 마지막 칸은 화면 이름인 coupang(별칭, 부가세는 coupangVat)로도 넘길 수 있다
      → 내부 키 otherMaterials 와 같은 칸.
@@ -1753,7 +1767,8 @@ var QUERY_LABELS = {
   'cogs.naverShop': '네이버쇼핑', 'cogs.otherMaterials': '쿠팡',
   'cogs.cardAmount': '카드 수수료', 'cogs.cardRate': '카드 요율',
   'cogs.delAmount': '배달 수수료', 'cogs.delRate': '배달 요율',
-  'cogs.cardVat': '카드 수수료 부가세', 'cogs.delVat': '배달 수수료 부가세',
+  'cogs.deliveryFee': '배달대행료',
+  'cogs.cardVat': '카드 수수료 부가세', 'cogs.delVat': '배달 수수료 부가세', 'cogs.deliveryFeeVat': '배달대행료 부가세',
   'cogs.cardMode': '카드 수수료 방식', 'cogs.delMode': '배달 수수료 방식',
   'fixed.rent': '임대료', 'fixed.mgmt': '관리비', 'fixed.labor': '인건비',
   'fixed.internet': '인터넷', 'fixed.pos': '포스 사용료', 'fixed.posInst': '포스 할부금',
@@ -1772,7 +1787,9 @@ var QUERY_MODES = {
 /* 화면에 보이는 이름 그대로 넘길 수 있는 별칭 (내부 키는 그대로 둔다) */
 var QUERY_ALIAS = {
   coupang: 'cogs.otherMaterials',
-  coupangvat: 'cogs.otherMaterialsVat'
+  coupangvat: 'cogs.otherMaterialsVat',
+  riderfee: 'cogs.deliveryFee',          /* 배달대행료 = fixed.rider(월비)와 구분되는 변동 배달료 */
+  riderfeevat: 'cogs.deliveryFeeVat'
 };
 function queryKindOf(path) {
   if (path === 'vatMode') return 'vatMode';

@@ -387,6 +387,16 @@
       <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="rev.delivery" id="f-rev-delivery" placeholder="0"><span class="unit">원</span></div>
       <div class="sub"><span class="share" data-share="delivery">0%</span><span class="pv" data-net="rev.delivery"></span></div>
     </div>
+    <div class="row">
+      <div class="lbl"><span class="name">제로페이</span><span class="hint">제로페이 · 온누리페이 등</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="rev.zeropay" id="f-rev-zeropay" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub"><span class="share" data-share="zeropay">0%</span><span class="pv" data-net="rev.zeropay"></span></div>
+    </div>
+    <div class="row">
+      <div class="lbl"><span class="name">식권</span><span class="hint">한국전자식권(식신) · 현대벤디스(식권대장) · 브릿지엠(푸드콘)</span></div>
+      <div class="amt"><input type="text" inputmode="numeric" autocomplete="off" data-num="rev.mealTicket" id="f-rev-mealTicket" placeholder="0"><span class="unit">원</span></div>
+      <div class="sub"><span class="share" data-share="mealTicket">0%</span><span class="pv" data-net="rev.mealTicket"></span></div>
+    </div>
     <div class="total"><span class="t">매출 합계</span><span class="n" id="revTotal">0원</span></div>
     <div class="sub" style="margin-top:6px" id="revNetNote"></div>
     <div class="legacy" id="legacyGroup" style="display:none"></div>
@@ -699,9 +709,11 @@ function computePnl(s) {
     card: Math.max(0, pnlNum(R.card)),
     localCurrency: Math.max(0, pnlNum(R.localCurrency)),
     cash: Math.max(0, pnlNum(R.cash)),
-    delivery: Math.max(0, pnlNum(R.delivery))
+    delivery: Math.max(0, pnlNum(R.delivery)),
+    zeropay: Math.max(0, pnlNum(R.zeropay)),
+    mealTicket: Math.max(0, pnlNum(R.mealTicket))
   };
-  var revSum = revIn.card + revIn.localCurrency + revIn.cash + revIn.delivery;
+  var revSum = revIn.card + revIn.localCurrency + revIn.cash + revIn.delivery + revIn.zeropay + revIn.mealTicket;
   var revGross = inc ? revSum : revSum * (1 + VAT_RATE);
   var revNet = revGross / (1 + VAT_RATE);
   var revVat = revGross - revNet;
@@ -709,16 +721,21 @@ function computePnl(s) {
     card: inc ? revIn.card / (1 + VAT_RATE) : revIn.card,
     localCurrency: inc ? revIn.localCurrency / (1 + VAT_RATE) : revIn.localCurrency,
     cash: inc ? revIn.cash / (1 + VAT_RATE) : revIn.cash,
-    delivery: inc ? revIn.delivery / (1 + VAT_RATE) : revIn.delivery
+    delivery: inc ? revIn.delivery / (1 + VAT_RATE) : revIn.delivery,
+    zeropay: inc ? revIn.zeropay / (1 + VAT_RATE) : revIn.zeropay,
+    mealTicket: inc ? revIn.mealTicket / (1 + VAT_RATE) : revIn.mealTicket
   };
   var shareBy = {
     card: revSum > 0 ? revIn.card / revSum * 100 : 0,
     localCurrency: revSum > 0 ? revIn.localCurrency / revSum * 100 : 0,
     cash: revSum > 0 ? revIn.cash / revSum * 100 : 0,
-    delivery: revSum > 0 ? revIn.delivery / revSum * 100 : 0
+    delivery: revSum > 0 ? revIn.delivery / revSum * 100 : 0,
+    zeropay: revSum > 0 ? revIn.zeropay / revSum * 100 : 0,
+    mealTicket: revSum > 0 ? revIn.mealTicket / revSum * 100 : 0
   };
 
-  /* ---------- 2) 변동비 ---------- */
+  /* ---------- 2) 변동비 ----------
+     카드·페이 수수료 기준은 그대로 (매장 카드·페이 + 지역화폐) — 제로페이·식권은 별도 정산이라 뺀다. */
   var cardRevBase = revIn.card + revIn.localCurrency;                   /* 지역화폐도 카드결제분 → 수수료 대상 */
   var cardBase = inc ? cardRevBase : cardRevBase * (1 + VAT_RATE);      /* 수수료는 결제 총액 기준 */
   var delBase = inc ? revIn.delivery : revIn.delivery * (1 + VAT_RATE);
@@ -846,7 +863,7 @@ var LABOR_DEFAULT = 7981820;
 function defaultState() {
   return {
     vatMode: 'included',
-    rev: { card: 0, localCurrency: 0, cash: 0, delivery: 0 },
+    rev: { card: 0, localCurrency: 0, cash: 0, delivery: 0, zeropay: 0, mealTicket: 0 },
     cogs: {
       marketbom: 0, marketbomVat: 'incl',   /* 마켓봄 — 원두·소모품 */
       msfood: 0, msfoodVat: 'incl',         /* 엠즈푸드 — 음료 부재료·소모품 */
@@ -876,7 +893,7 @@ function defaultState() {
 /* 예시 데이터 — 매출·변동비·인건비만 채운 가상 값 */
 function sampleState() {
   var s = defaultState();
-  s.rev = { card: 15500000, localCurrency: 900000, cash: 1300000, delivery: 3800000 };
+  s.rev = { card: 15500000, localCurrency: 900000, cash: 1300000, delivery: 3800000, zeropay: 0, mealTicket: 0 };
   s.cogs.marketbom = 2400000;
   s.cogs.msfood = 1100000;
   s.cogs.baeminMart = 1500000;
@@ -961,6 +978,9 @@ function normalizeState(src) {
   var s = mergeDef(defaultState(), copy);
   VAT_PATHS.forEach(function (p) { setP(s, p, pnlVatMode(getP(s, p))); });
   if (s.vatMode !== 'excluded') s.vatMode = 'included';
+  /* 예전 저장본에 없던 매출 칸(제로페이·식권)은 0으로만 채운다 → 기존 입력값은 그대로 */
+  s.rev.zeropay = Math.max(0, pnlNum(s.rev.zeropay));
+  s.rev.mealTicket = Math.max(0, pnlNum(s.rev.mealTicket));
   if (s.cogs.cardMode !== 'manual') s.cogs.cardMode = 'auto';
   if (s.cogs.delMode !== 'manual') s.cogs.delMode = 'auto';
   if (s.fixed.royMode !== 'percent') s.fixed.royMode = 'fixed';
@@ -1201,6 +1221,8 @@ function syncLabels(c) {
     'rev.localCurrency': inc ? '공급가액 ' + won(c.rev.netBy.localCurrency) : '부가세 포함 ' + won(c.rev.netBy.localCurrency * 1.1),
     'rev.cash': inc ? '공급가액 ' + won(c.rev.netBy.cash) : '부가세 포함 ' + won(c.rev.netBy.cash * 1.1),
     'rev.delivery': inc ? '공급가액 ' + won(c.rev.netBy.delivery) : '부가세 포함 ' + won(c.rev.netBy.delivery * 1.1),
+    'rev.zeropay': inc ? '공급가액 ' + won(c.rev.netBy.zeropay) : '부가세 포함 ' + won(c.rev.netBy.zeropay * 1.1),
+    'rev.mealTicket': inc ? '공급가액 ' + won(c.rev.netBy.mealTicket) : '부가세 포함 ' + won(c.rev.netBy.mealTicket * 1.1),
     'cogs.marketbom': netLabel(c.lines.marketbom, state.cogs.marketbomVat),
     'cogs.msfood': netLabel(c.lines.msfood, state.cogs.msfoodVat),
     'cogs.baeminMart': netLabel(c.lines.baeminMart, state.cogs.baeminMartVat),
@@ -1448,6 +1470,8 @@ function renderTable(c) {
   line('지역화폐', numText(c.rev.in.localCurrency));
   line('매장 현금', numText(c.rev.in.cash));
   line('배달앱', numText(c.rev.in.delivery));
+  line('제로페이', numText(c.rev.in.zeropay));
+  line('식권', numText(c.rev.in.mealTicket));
   line('<b>매출 합계 (' + (inc ? '부가세 포함' : '공급가액') + ')</b>', '<b>' + numText(c.rev.sum) + '</b>');
   line('공급가액 / 매출세액', numText(c.rev.net) + ' / ' + numText(c.rev.vat));
 
@@ -1695,6 +1719,8 @@ function exportCsv() {
   add('매출', '지역화폐', '', Math.round(c.rev.in.localCurrency), Math.round(c.rev.netBy.localCurrency), '');
   add('매출', '매장 현금', '', Math.round(c.rev.in.cash), Math.round(c.rev.netBy.cash), '');
   add('매출', '배달앱', '', Math.round(c.rev.in.delivery), Math.round(c.rev.netBy.delivery), '');
+  add('매출', '제로페이', '', Math.round(c.rev.in.zeropay), Math.round(c.rev.netBy.zeropay), '');
+  add('매출', '식권', '', Math.round(c.rev.in.mealTicket), Math.round(c.rev.netBy.mealTicket), '');
   add('매출', '매출 합계', inc ? '포함' : '별도', Math.round(c.rev.sum), Math.round(c.rev.net), Math.round(c.rev.vat));
 
   function costLine(g, n, L, vat) { add(g, n, VAT_LABEL[vat], Math.round(L.amount), Math.round(L.net), Math.round(L.vat)); }
@@ -1755,7 +1781,7 @@ function exportCsv() {
      → 새로고침해도 예전 링크 값이 다시 덮어쓰지 않는다
    · 키는 항목 이름(labor, mgmt, marketbom, msfood, baeminMart, naverShop, otherMaterials,
      rent, internet, pos, posInst, rider, tax, royAmount, etc, card, localCurrency, cash, delivery,
-     cardAmount, delAmount, cardRate, delRate, deliveryFee(별칭 riderFee), americano, days, mgmtVat, marketbomVat …)
+     zeropay, mealTicket(별칭 meal), cardAmount, delAmount, cardRate, delRate, deliveryFee(별칭 riderFee), americano, days, mgmtVat, marketbomVat …)
      또는 전체 경로(fixed.labor, cogs.msfood …) 둘 다 된다.
      재료비 마지막 칸은 화면 이름인 coupang(별칭, 부가세는 coupangVat)로도 넘길 수 있다
      → 내부 키 otherMaterials 와 같은 칸.
@@ -1763,6 +1789,7 @@ function exportCsv() {
 var QUERY_INDEX = null;
 var QUERY_LABELS = {
   'rev.card': '카드 매출', 'rev.localCurrency': '지역화폐', 'rev.cash': '현금 매출', 'rev.delivery': '배달 매출',
+  'rev.zeropay': '제로페이', 'rev.mealTicket': '식권',
   'cogs.marketbom': '마켓봄', 'cogs.msfood': '엠즈푸드', 'cogs.baeminMart': '배민상회',
   'cogs.naverShop': '네이버쇼핑', 'cogs.otherMaterials': '쿠팡',
   'cogs.cardAmount': '카드 수수료', 'cogs.cardRate': '카드 요율',
@@ -1789,7 +1816,9 @@ var QUERY_ALIAS = {
   coupang: 'cogs.otherMaterials',
   coupangvat: 'cogs.otherMaterialsVat',
   riderfee: 'cogs.deliveryFee',          /* 배달대행료 = fixed.rider(월비)와 구분되는 변동 배달료 */
-  riderfeevat: 'cogs.deliveryFeeVat'
+  riderfeevat: 'cogs.deliveryFeeVat',
+  meal: 'rev.mealTicket',                /* 식권 — 짧은 별칭 */
+  mealticket: 'rev.mealTicket'
 };
 function queryKindOf(path) {
   if (path === 'vatMode') return 'vatMode';
